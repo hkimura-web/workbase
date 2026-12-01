@@ -21,7 +21,7 @@
   const FORMK = [["fee", "参加費の書式（現金払い清算書）"], ["esc", "引率費の書式（出張費精算・出金伝票）"], ["prog", "プログラム代の書式"], ["park", "駐車場代の書式（自家用車届）"]];
   const SL = ["未", "済", "不要"], SC = ["s0", "s1", "s2"];
   const Q = { S: null, sha: null, dirty: false, saving: false, timer: null, token: false, conflict: false, ask: false, needCreate: false, draftP: null, canSave: true, st: "読み込み中…", ready: false };
-  const ui = { tab: "home", Y: fy(now()), ed: null, open: {}, jed: false, msg: "", man: LS.get("jd.rkman") || "sei" };
+  const ui = { tab: "home", Y: fy(now()), ed: null, open: {}, jed: false, msg: "" };
   A.rikujo = {}; A.ui.rik = ui;
 
   /* ---------- データ ---------- */
@@ -34,7 +34,7 @@
   }
   function mig(s) {
     s = s && typeof s === "object" && !Array.isArray(s) ? s : {};
-    const out = { v: 1, upd: +s.upd || 0, seeded: s.seeded ? 1 : 0, meets: [], jaaf: [], jnote: String(s.jnote || ""), links: [], forms: {} };
+    const out = { v: 1, upd: +s.upd || 0, seeded: s.seeded ? 1 : 0, meets: [], jaaf: [], jnote: String(s.jnote || ""), links: [], forms: {}, hownote: String(s.hownote || "") };
     out.meets = (Array.isArray(s.meets) ? s.meets : []).filter(m => m && typeof m === "object").map(migMeet);
     out.jaaf = (Array.isArray(s.jaaf) ? s.jaaf : []).filter(r => r && typeof r === "object").map(r => ({ id: String(r.id || uid()), y: +r.y || 2026, n: String(r.n || ""), st: stOf(r.st, JST.map(x => x[0])) }));
     out.links = (Array.isArray(s.links) ? s.links : []).filter(l => Array.isArray(l) && url(l[1])).map(l => [String(l[0] || "リンク"), url(l[1])]);
@@ -180,6 +180,7 @@
     let h = askH() + hdr("陸上部 ・ " + y + "年度");
     h += panel("やること", td.length ? td.map(x => '<div class="rktd' + (x.bad ? " bad" : "") + '"><span>' + esc(x.t) + '</span><button class="btn" data-ract="open" data-id="' + esc(x.id) + '"' + (x.j ? ' data-j="1"' : "") + ">開く</button></div>").join("") : '<p class="note" style="margin:0">いま、やることはありません。</p>');
     h += panel("これからの大会", up.length ? up.map(m => '<div class="rktd"><span><b>' + mdw(m.d1) + (m.d2 && m.d2 !== m.d1 ? "〜" + mdw(m.d2) : "") + "</b>　" + esc(m.n) + (m.lv ? "（" + m.lv + "）" : "") + (m.r2 ? '<span class="note">　締切 ' + mdw(m.r2) + "</span>" : "") + '</span><button class="btn" data-ract="open" data-id="' + esc(m.id) + '">開く</button></div>').join("") : '<p class="note" style="margin:0">日程の入った、これからの大会はありません。</p>');
+    h += panel("JAAF登録のしかた", '<p class="note" style="margin:0 0 8px">中体連・高体連の登録、支払い証明書の印刷（事務への請求）まで、画面の画像つきで入っています。</p><button class="btn on" data-rtab="how">登録方法を開く</button>');
     if (Q.S.links.length) h += panel("リンク", linkChips());
     return h;
   }
@@ -200,16 +201,35 @@
     h += '<p class="note" style="margin:0 0 8px">ボタンは、押すたびに「未 → 済 → 不要」と変わります。</p>';
     if (!rs.length) h += '<p class="note">' + y + "年度の行は、まだありません。</p>" + (Q.S.jaaf.some(r => r.y === y - 1) ? '<button class="btn on" data-ract="jcarry">' + (y - 1) + "年度の行を引き継いで作る</button>" : "");
     h += rs.map(r => '<div class="rkm"><div class="rkh"><b class="rkjn">' + esc(r.n) + '</b><button class="rkx2" data-ract="jren" data-id="' + esc(r.id) + '" title="名前を直す">名前</button><button class="rkx2" data-ract="jdel" data-id="' + esc(r.id) + '" title="この行を消す">削除</button></div><div class="rkcs">' + JST.map(s => chip(r, s[0], s[1], true)).join("") + "</div></div>").join("");
+    h += '<div class="rkac" style="margin:0 0 10px"><button class="btn on" data-rtab="how">登録のしかた（画像つきの手順）を見る</button></div>';
     h += '<details class="rkman"' + (ui.jed ? " open" : "") + '><summary>手順メモ（登録費の請求・中体連への会員一覧の提出）</summary><textarea data-rchg="jnote" rows="9">' + esc(Q.S.jnote) + "</textarea></details>";
     return h + panel("リンク", linkChips() || '<p class="note" style="margin:0">「設定」でリンクを入れられます。</p>');
   }
-  function viewMan() {
-    const M = root.RIKU_MAN; if (!M) return askH() + hdr("登録方法") + '<p class="note">登録方法のデータが読み込めませんでした。</p>';
-    const cur = M.sec.find(x => x[0] === ui.man) || M.sec[0];
-    let h = askH() + hdr("JAAF登録の方法") + '<div class="seg rkseg">' + M.sec.map(x => '<button data-ract="man" data-v="' + x[0] + '" aria-pressed="' + (x[0] === cur[0]) + '">' + x[1] + "</button>").join("") + "</div>";
-    h += '<p class="note rkmi">' + esc(M.intro).replace(/\n/g, "<br>") + "</p>";
-    h += cur[2].map(st => '<section class="rkst">' + (st.n ? '<div class="rkstn">' + st.n + "</div>" : "") + '<div class="rksb">' + (st.h ? "<h3>" + esc(st.h) + "</h3>" : "") + (st.t ? '<p class="rkstt">' + esc(st.t) + "</p>" : "") +
-      (st.i.length ? '<div class="rkimgs">' + st.i.map(im => '<figure><a href="' + esc(im.s) + '" target="_blank" rel="noopener"><img src="' + esc(im.s) + '" loading="lazy" alt="' + esc(im.c || st.h || "手順の画像") + '"></a>' + (im.c ? "<figcaption>" + esc(im.c) + "</figcaption>" : "") + "</figure>").join("") + "</div>" : "") + "</div></section>").join("");
+  /* ---- 登録方法（画像つきの手順） ---- */
+  const nl = t => esc(t).replace(/\n/g, "<br>");
+  const imgs = l => (l && l.length ? '<div class="rkim">' + l.map(n => '<img src="img/jaaf/' + n + '.jpg" alt="手順の画面（' + n + '）" loading="lazy" data-ract="zoom" data-n="' + n + '" title="押すと大きく見られます">').join("") + "</div>" : "");
+  function viewHow() {
+    const H = root.RIKUJO_HOW; if (!H) return askH() + hdr("登録方法") + '<p class="note">データを読み込めませんでした。</p>';
+    let h = askH() + hdr("JAAF登録方法");
+    h += '<div class="rkhi">' + H.intro.map(t => "<p>" + nl(t) + "</p>").join("") + '<div class="rkac"><button class="btn" data-rtab="jaaf">JAAF登録の進み具合を見る</button><button class="btn" data-rtab="meets">大会の申込・引率費を見る</button><a class="btn" href="https://start.jaaf.or.jp/#/" target="_blank" rel="noopener">JAAF-STARTを開く ↗</a></div></div>';
+    h += '<nav class="rkto" aria-label="目次">' + H.sections.map(sc => '<button class="rkchip" data-ract="how-go" data-id="' + sc.id + '">' + sc.n + " " + esc(sc.title.replace(/（.*$/, "")) + "</button>").join("") + "</nav>";
+    h += '<details class="rkman" id="rkhn"' + (Q.S.hownote ? " open" : "") + '><summary>今年度のメモ（担当者・郵送先・会費の変更など）</summary><textarea data-rchg="hownote" rows="5" placeholder="例：今年度の高体連・横浜地区の担当者、郵送先、会費の変更、気づいたこと">' + esc(Q.S.hownote) + "</textarea></details>";
+    H.sections.forEach(sc => {
+      h += '<section class="rksec" id="rkhow_' + sc.id + '"><h3 class="rkst"><span class="rksn">' + sc.n + "</span>" + esc(sc.title) + "</h3>";
+      if (sc.lead) h += '<p class="rklead">' + nl(sc.lead) + "</p>";
+      (sc.sub || []).forEach(b => {
+        h += '<div class="rksub"><h4>' + esc(b.h) + "</h4>" + (b.note ? '<p class="note">' + nl(b.note) + "</p>" : "") +
+          (b.points ? '<ul class="rkpt">' + b.points.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") + imgs(b.img) + "</div>";
+      });
+      if (sc.table) h += '<table class="rktbl">' + sc.table.map(r => "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>").join("") + "</table>";
+      let i = 0;
+      (sc.steps || []).forEach(st => {
+        if (st.pre) h += '<h4 class="rkpre">' + esc(st.pre) + "</h4>";
+        i++;
+        h += '<div class="rkstep"><div class="rksh"><span class="rkno">' + i + "</span><b>" + esc(st.h) + "</b></div>" + (st.t ? '<p class="rkt">' + nl(st.t) + "</p>" : "") + imgs(st.img) + "</div>";
+      });
+      h += "</section>";
+    });
     return h;
   }
   function viewSet() {
@@ -223,7 +243,7 @@
   }
   A.rikujo.view = function () {
     if (!Q.ready) return '<p class="note">読み込んでいます…</p>';
-    return { home: viewHome, meets: viewMeets, jaaf: viewJaaf, man: viewMan, set: viewSet }[ui.tab]();
+    return { home: viewHome, meets: viewMeets, jaaf: viewJaaf, how: viewHow, set: viewSet }[ui.tab]();
   };
   A.rikujo.sub = () => "陸上部" + (Q.ready ? " ・ " + ui.Y + "年度" : "");
   A.rikujo.statusText = () => Q.st;
@@ -261,7 +281,6 @@
       case "draft-drop": LS.del("jd.draft.rikujo"); Q.ask = false; Q.draftP = null; Q.dirty = false; Q.st = "GitHubと同期中"; A.render(); return;
       case "draft-use": Q.S = mig(Q.draftP); Q.draftP = null; Q.ask = false; Q.needCreate = false; Q.dirty = true; save(); A.render(); return;
       case "st": { const o = t.dataset.j ? jr : m, k = t.dataset.k; if (!o) return; o.st[k] = ((o.st[k] || 0) + 1) % 3; save(); A.render(); return; }
-      case "man": ui.man = t.dataset.v; LS.set("jd.rkman", ui.man); A.render(); root.scrollTo(0, 0); return;
       case "tg": ui.open[id] = !ui.open[id]; A.render(); return;
       case "open": {
         A.ui.mode = "rik"; LS.set("jd.mode", "rik");
@@ -284,6 +303,12 @@
         if (!root.confirm(ui.Y + "年度から、" + to + "年度を作りますか？")) return;
         carryMeets(ui.Y, to); carryJaaf(ui.Y, to); ui.Y = to; ui.tab = "meets"; save(); A.render(); return;
       }
+      case "how-go": { const el = document.getElementById("rkhow_" + id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
+      case "zoom": {
+        let z = document.getElementById("rkz");
+        if (!z) { z = document.createElement("dialog"); z.id = "rkz"; z.className = "rkz"; z.innerHTML = '<button class="btn" data-rzc="1">✕ 閉じる</button><img alt="">'; document.body.appendChild(z); z.addEventListener("click", ev => { if (ev.target === z || ev.target.closest("[data-rzc]") || ev.target.tagName === "IMG") z.close(); }); }
+        z.querySelector("img").src = "img/jaaf/" + t.dataset.n + ".jpg"; z.showModal(); return;
+      }
       case "export": dl("rikujo-" + now() + ".json", J.toJSON(S0)); return;
     }
   });
@@ -294,6 +319,7 @@
     if (k === "jnote") Q.S.jnote = t.value;
     else if (k === "links") Q.S.links = parseLines(t.value).map(x => [x[0] || "リンク", x[1]]);
     else if (k === "form") Q.S.forms[t.dataset.k] = url(t.value);
+    else if (k === "hownote") Q.S.hownote = t.value;
     else return;
     save();
   });

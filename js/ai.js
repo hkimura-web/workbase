@@ -9,7 +9,7 @@
   const SVN = k => (SV.find(s => s[0] === k) || SV[0]);
   const ST = [["making", "作成中"], ["using", "使用中"], ["done", "完成運用中"], ["unused", "未使用"], ["", "（なし）"]];
   const STN = k => (ST.find(s => s[0] === k) || ST[4])[1];
-  const ui = { v: "acct", q: "", f: "", ed: null, na: null, ea: null, ns: null, sa: null };
+  const ui = { v: "acct", q: "", f: "", ed: null, na: null, ea: null, ns: null, sa: null, ad: null, adn: "", adh: "" };
   A.ai = { ui };
   const M = () => A.work && A.work.mm;
   const D = () => {
@@ -162,7 +162,7 @@
       const l = d.accts.filter(a => a.s === s[0]); if (!l.length && s[0] === "nb") return "";
       const cards = l.map(a => acctCard(d, a)).join("");
       return '<section class="aisec"><h3 style="--sc:' + s[2] + '"><span class="aidot"></span>' + s[1] + '</h3>' + cards +
-        (ui.ns === s[0] ? '<div class="aiform"><input type="text" id="ai_nn" placeholder="呼び名（例：学校、予備1）"><button class="btn" data-ai="acct-add" data-s="' + s[0] + '">追加</button><button class="btn ghost" data-ai="acct-no">やめる</button></div>' : '<button class="btn sm ghost" data-ai="acct-new" data-s="' + s[0] + '">＋ ' + s[1] + "のアカウントを追加</button>") + "</section>";
+        '<button class="btn sm ghost" data-ai="ad-open" data-s="' + s[0] + '">＋ ' + s[1] + "のアカウントを追加</button>" + "</section>";
     }).join("");
   }
   function viewJob(d) {
@@ -186,6 +186,20 @@
   const EMOJIS = ["🔴", "🟠", "🟡", "🟢", "🔵", "🟣", "⚫", "⚪", "🟥", "🟧", "🟨", "🟩", "🟦", "🟪", "⬛", "⬜", "✏️", "📍", "✂️", "📱", "💛", "🐽", "📝", "📚", "💻", "📊", "🎓", "🏃", "📌", "⭐", "🔥", "💡", "📧", "🗂️", "🏫", "👥", "📅", "🔍", "🎯", "🧪"];
   const palette = (id) => '<div class="aipal" data-pal="' + id + '"><span class="note">マークを選んでください</span><div class="aipg">' + EMOJIS.map(e => '<button type="button" class="aipb" data-ai="cat-set" data-i="' + id + '" data-e="' + e + '">' + e + "</button>").join("") + '</div><label class="small">一覧にないマーク：<input type="text" class="aice" data-aice-free="' + id + '" maxlength="8" placeholder="貼り付け" style="width:70px"> <button type="button" class="btn sm" data-ai="cat-free" data-i="' + id + '">これにする</button></label><button type="button" class="btn sm" data-ai="cat-pk" data-i="-1">閉じる</button></div>';
   /* 作業の種類の設定画面（ページの上に開く） */
+  /* アカウントを追加する画面（何件でもまとめて足せる） */
+  const HDEF = k => (k === "claude" || k === "gpt" ? 5 : 24);
+  function addMgr(d) {
+    if (!ui.ad) return "";
+    const k = ui.ad.s, n = d.accts.filter(a => a.s === k).length;
+    return '<section class="aiset aiadd2"><div class="aifh"><b>＋ アカウントを追加</b><button class="btn sm" data-ai="ad-close">✕ 閉じる</button></div>' +
+      '<p class="aist1"><b>① どのAIですか？</b></p><div class="aisvc">' + SV.map(x => '<button type="button" class="aisvb' + (x[0] === k ? " on" : "") + '" style="--sc:' + x[2] + '" data-ai="ad-s" data-s="' + x[0] + '">' + esc(x[1]) + '<small>' + d.accts.filter(a => a.s === x[0]).length + "件</small></button>").join("") + "</div>" +
+      '<p class="aist1"><b>② 呼び名を入れてください</b><span class="note">　1行に1つ。まとめて何件でも入れられます（メールアドレスは入れません）</span></p>' +
+      '<textarea id="ai_ad_n" rows="4" placeholder="例：\n予備1\n予備2\nhayato.3" autocomplete="off">' + esc(ui.adn) + "</textarea>" +
+      '<p class="aist1"><b>③ 止まったとき、最初に入れる待ち時間</b><span class="note">　（あとでアカウントごとに変えられます）</span></p>' +
+      '<label class="small"><input type="number" id="ai_ad_h" min="1" max="72" value="' + esc(ui.adh || HDEF(k)) + '" style="width:70px"> 時間</label>' +
+      '<div class="aibtns"><button class="btn on" data-ai="ad-ok">' + esc(SVN(k)[1]) + "に追加する</button><span class=\"note\">いま " + esc(SVN(k)[1]) + "：" + n + "件</span></div>" +
+      (ui.ad.msg ? '<div class="aiadm">' + ui.ad.msg + "</div>" : "") + "</section>";
+  }
   function catMgr(d) {
     if (!ui.cm) return "";
     const n = d.cats.length;
@@ -249,8 +263,8 @@
     const d = D(); if (!d) return '<p class="note">読み込んでいます…</p>';
     const nWait = d.accts.filter(a => !avail(a)).length;
     return '<div class="aihead"><div class="seg"><button data-ai="v" data-v="acct" aria-pressed="' + (ui.v === "acct") + '">アカウントごと</button><button data-ai="v" data-v="job" aria-pressed="' + (ui.v === "job") + '">作業ごと</button><button data-ai="v" data-v="st" aria-pressed="' + (ui.v === "st") + '">状態ごと</button><button data-ai="v" data-v="pr" aria-pressed="' + (ui.v === "pr") + '">プロンプト集</button></div>' +
-      '<input type="search" id="aiq" class="lq" placeholder="' + (ui.v === "pr" ? "さがす（題名・本文）" : "さがす（作業名・アカウント）") + '" value="' + esc(ui.q) + '" autocomplete="off">' + (ui.v === "job" || ui.v === "st" ? '<button class="btn' + (ui.gp ? " on" : "") + '" data-ai="gp" aria-pressed="' + !!ui.gp + '" title="同じ名前の作業を1つにまとめて見せます">同じ作業をまとめる</button>' : "") + '<button class="btn" data-ai="cm-tog" title="作業のマークと名前を決める">⚙ 作業の種類を設定</button>' + (ui.v === "pr" || ui.v === "st" ? "" : '<select id="aif" aria-label="状態で絞る"><option value="">状態：すべて</option>' + ST.slice(0, 4).map(s => '<option value="' + s[0] + '"' + (ui.f === s[0] ? " selected" : "") + ">" + s[1] + "</option>").join("") + "</select>") + '</div>' +
-      (ui.v === "pr" ? "" : resumeBox(d) + mainStrip(d)) + (ui.v === "pr" || ui.v === "st" ? "" : nowStrip(d)) + (ui.v === "pr" ? "" : pmStrip(d)) + catMgr(d) + '<div id="aibody">' + bodyOf(d) + "</div>" +
+      '<input type="search" id="aiq" class="lq" placeholder="' + (ui.v === "pr" ? "さがす（題名・本文）" : "さがす（作業名・アカウント）") + '" value="' + esc(ui.q) + '" autocomplete="off">' + (ui.v === "job" || ui.v === "st" ? '<button class="btn' + (ui.gp ? " on" : "") + '" data-ai="gp" aria-pressed="' + !!ui.gp + '" title="同じ名前の作業を1つにまとめて見せます">同じ作業をまとめる</button>' : "") + '<button class="btn on" data-ai="ad-open" data-s="' + ((ui.ad && ui.ad.s) || "claude") + '" title="AIのアカウントを足す">＋ アカウント追加</button><button class="btn" data-ai="cm-tog" title="作業のマークと名前を決める">⚙ 作業の種類を設定</button>' + (ui.v === "pr" || ui.v === "st" ? "" : '<select id="aif" aria-label="状態で絞る"><option value="">状態：すべて</option>' + ST.slice(0, 4).map(s => '<option value="' + s[0] + '"' + (ui.f === s[0] ? " selected" : "") + ">" + s[1] + "</option>").join("") + "</select>") + '</div>' +
+      (ui.v === "pr" ? "" : resumeBox(d) + mainStrip(d)) + (ui.v === "pr" || ui.v === "st" ? "" : nowStrip(d)) + (ui.v === "pr" ? "" : pmStrip(d)) + addMgr(d) + catMgr(d) + '<div id="aibody">' + bodyOf(d) + "</div>" +
       '<p class="note">メールアドレスは入れず、呼び名だけで管理します（このデータは公開のGitHubに入るため）。待ち時間はアカウントごとに「設定」で変えられます。' + (nWait ? "いま待ちのアカウント：" + nWait : "") + "</p>";
   };
   /* トップページの細い帯（重要Tipsと今朝のまとめの間）。押すとAIのページが開く */
@@ -321,6 +335,19 @@
     if (a === "acct-no") { ui.ea = null; ui.ns = null; return A.render(); }
     if (a === "acct-ok") { const x = acctOf(d, id); if (x) { const n = val("ai_an").trim(); if (n) x.n = n; x.h = Math.max(1, Math.min(72, +val("ai_ah") || 5)); } ui.ea = null; return save(); }
     if (a === "acct-del") { const x = acctOf(d, id), n = d.jobs.filter(j => j.a === id).length; if (x && root.confirm("アカウント「" + x.n + "」を消します。" + (n ? "中の作業 " + n + " 件も消えます。" : "") + "よろしいですか？")) { d.accts = d.accts.filter(y => y.id !== id); d.jobs = d.jobs.filter(j => j.a !== id); ui.ea = null; save(); } return; }
+    if (a === "ad-open") { ui.ad = Object.assign(ui.ad || { msg: "" }, { s: b.dataset.s || "claude" }); ui.adh = ""; ui.ea = ui.sa = null; A.render(); setTimeout(() => { const t = document.getElementById("ai_ad_n"); if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); t.focus(); } }, 50); return; }
+    if (a === "ad-close") { ui.ad = null; return A.render(); }
+    if (a === "ad-s") { ui.adn = val("ai_ad_n"); ui.adh = ""; ui.ad.s = b.dataset.s; ui.ad.msg = ""; return A.render(); }
+    if (a === "ad-ok") {
+      const k = ui.ad.s, names = val("ai_ad_n").split(/[\r\n,、]+/).map(x => x.trim()).filter(Boolean), hh = Math.max(1, Math.min(72, Math.round(+val("ai_ad_h")) || HDEF(k)));
+      if (!names.length) { ui.adn = ""; ui.ad.msg = "呼び名を入れてください。"; return A.render(); }
+      const seen = {}, add = [], dup = [];
+      names.forEach(n => { if (seen[n] || d.accts.some(x => x.s === k && x.n === n)) dup.push(n); else { seen[n] = 1; add.push(n); } });
+      const ids = add.map(n => { const ac = { id: nid(d, "a"), s: k, n, h: hh, lim: 0 }; d.accts.push(ac); return ac.id; });
+      ui.adn = dup.join("\n"); ui.adh = "";
+      ui.ad.msg = (ids.length ? "<b>" + ids.length + "件を追加しました。</b>" + ids.map(id => '<button class="aip ok" data-ai="jump" data-id="' + id + '">● ' + esc(acctOf(d, id).n) + "</button>").join("") : "") + (dup.length ? '<div class="note">すでにあるので、追加しなかったもの：' + dup.map(esc).join("、") + "（入力欄に残してあります）</div>" : "");
+      return ids.length ? save() : A.render();
+    }
     if (a === "acct-new") { ui.ns = b.dataset.s; return A.render(); }
     if (a === "acct-add") { const n = val("ai_nn").trim(); if (!n) return; d.accts.push({ id: nid(d, "a"), s: b.dataset.s, n, h: b.dataset.s === "claude" || b.dataset.s === "gpt" ? 5 : 24, lim: 0 }); ui.ns = null; return save(); }
     if (a === "cm-tog") { ui.cm = !ui.cm; ui.cp = null; return A.render(); }
@@ -363,13 +390,15 @@
   document.addEventListener("keydown", e => {
     const h = e.target && e.target.closest && e.target.closest('[data-ai="cl"]');
     if (h && (e.key === "Enter" || e.key === " ") && e.target === h) { e.preventDefault(); h.click(); return; }
-    if (e.key === "Escape" && (ui.ed || ui.na || ui.ea || ui.ns || ui.sa) && A.ui.mode === "work" && A.ui.work.tab === "ai") { ui.ed = ui.na = ui.ea = ui.ns = ui.sa = null; A.render(); }
+    if (e.key === "Escape" && (ui.ed || ui.na || ui.ea || ui.ns || ui.sa || ui.ad) && A.ui.mode === "work" && A.ui.work.tab === "ai") { ui.ed = ui.na = ui.ea = ui.ns = ui.sa = ui.ad = null; A.render(); }
   });
   function liveBody() { const d = D(), el = document.getElementById("aibody"); if (d && el) el.innerHTML = bodyOf(d); }
   document.addEventListener("compositionend", e => { if (e.target && e.target.id === "aiq") { ui.q = e.target.value; liveBody(); } });
   document.addEventListener("input", e => {
     const t = e.target; if (!t || !t.id) return;
     if (t.id === "ai_nn2") { ui.nn = t.value; return; }
+    if (t.id === "ai_ad_n") { ui.adn = t.value; return; }
+    if (t.id === "ai_ad_h") { ui.adh = t.value; return; }
     if (t.id === "aiq") { if (e.isComposing) return; ui.q = t.value; liveBody(); return; }
   });
   document.addEventListener("change", e => {
@@ -380,7 +409,7 @@
     });
   setInterval(() => {
     if (document.hidden || !A.ui || A.ui.mode !== "work" || A.ui.work.tab !== "ai") return;
-    if (ui.ed || ui.na || ui.ea || ui.ns || ui.sa || ui.pe || document.querySelector("dialog[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
+    if (ui.ed || ui.na || ui.ea || ui.ns || ui.sa || ui.ad || ui.pe || document.querySelector("dialog[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
     A.render();
   }, 60000);
 })(window);
