@@ -1479,8 +1479,8 @@
    "kw": "",
    "ls": [
     {
-     "t": "◆教科確認表",
-     "u": "https://docs.google.com/spreadsheets/d/1Df00Sm4NcJsbwJ72hdrCJUE_gF8wiuXBOTXNkgS289c/edit?gid=123877975#gid=123877975"
+     "t": "◆成績処理チェックシート",
+     "u": "https://docs.google.com/spreadsheets/d/1vcjUZ7QyH2KMLSspECgrLINTuOplnky0JUMrNgoYzdw/edit?gid=1602971759#gid=1602971759"
     },
     {
      "t": "◆評定分布表",
@@ -1510,8 +1510,8 @@
    "t": "成績処理",
    "tag": "kokugo",
    "tip": true,
-   "u": "https://docs.google.com/spreadsheets/d/1vcjUZ7QyH2KMLSspECgrLINTuOplnky0JUMrNgoYzdw/edit?gid=1602971759#gid=1602971759",
-   "ut": "◆成績処理チェックシート"
+   "u": "https://docs.google.com/spreadsheets/d/1Df00Sm4NcJsbwJ72hdrCJUE_gF8wiuXBOTXNkgS289c/edit?gid=123877975#gid=123877975",
+   "ut": "◆教科確認表"
   },
   {
    "b": "",
