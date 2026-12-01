@@ -72,7 +72,7 @@
     }
     s.docs = s.docs.filter(d => !(d.t === "新しいTips" && !String(d.b || "").trim() && !d.u && !(d.ls || []).length)); /* 追加ボタンで作ってしまった空のTipsは消す */
     s.docs.forEach(d => { if (d.tag === undefined) d.tag = TAGDEF[d.id] || ""; });
-    s.docs.forEach(d => { d.img = (DOCS.find(x => x.id === d.id) || {}).img || d.img || []; d.b = san(d.b); d.t = san(d.t); d.u = d.u || ""; d.ut = typeof d.ut === "string" ? d.ut : ""; d.ls = (Array.isArray(d.ls) ? d.ls : []).filter(x => x && typeof x === "object").slice(0, 7).map(x => ({ t: String(x.t || ""), u: String(x.u || "") })); });
+    s.docs.forEach(d => { d.img = (DOCS.find(x => x.id === d.id) || {}).img || d.img || []; d.b = san(d.b); d.t = san(d.t); d.u = d.u || ""; d.ut = typeof d.ut === "string" ? d.ut : ""; d.ls = (Array.isArray(d.ls) ? d.ls : []).filter(x => x && typeof x === "object").slice(0, 14).map(x => ({ t: String(x.t || ""), u: String(x.u || "") })); });
     if (!s.fx1) { const FX = {"六浦祭: 実行委員を決める": [4, 12], "六浦祭: 何をやりたいかをLHRで話し合う": [6, 30], "六浦祭: 文化部・試合のある生徒を確認する": [6, 30], "六浦祭: 飲食・物販の方向性を実行委員と決める": [7, 10], "六浦祭: 飲食・物販の仕入れを決める": [9, 20], "六浦祭: 服装デザイン申請": [10, 15], "六浦祭: 会計の連絡を確認し、決算報告書を用意": [10, 1]}; s.tasks.forEach(t => { if (FX[t.t]) { t.m = FX[t.t][0]; t.dd = FX[t.t][1]; } }); s.fx1 = 1; } /* 六浦祭の日付を先生の指定に合わせる（1回だけ） */
     if (!s.fx2) { const md = s.docs.find(d => String(d.t).indexOf("六浦祭") >= 0); if (md) { s.tasks.forEach(t => { if (!t.p && String(t.t).startsWith("六浦祭:")) t.p = md.id; }); s.fx2 = 1; } } /* 六浦祭の仕事を、六浦祭の手順メモにつなぐ（メモがあるときに1回だけ） */
     if (!s.fx4) { const md = s.docs.find(d => String(d.t).indexOf("年末調整") >= 0); if (md) { s.tasks.forEach(t => { if (!t.p && String(t.t).startsWith("年末調整")) t.p = md.id; }); s.fx4 = 1; } } /* 年末調整の仕事を、年末調整の手順メモにつなぐ（メモがあるときに1回だけ） */
@@ -581,7 +581,7 @@
       }
       case "doc-del": if (root.confirm("削除しますか？")) { W.S.docs.splice(i, 1); save(); A.render(); } break;
       case "fav": { const u = t.dataset.u, k = W.S.fav.indexOf(u); if (k >= 0) W.S.fav.splice(k, 1); else W.S.fav.push(u); save(); A.render(); break; }
-      case "doc-ladd": { const d = W.S.docs[i]; d.ls = d.ls || []; if (1 + d.ls.length < 8) d.ls.push({ t: "", u: "" }); ui.docOpen[d.id] = true; save(); A.render(); break; }
+      case "doc-ladd": { const d = W.S.docs[i]; d.ls = d.ls || []; if (1 + d.ls.length < 15) d.ls.push({ t: "", u: "" }); ui.docOpen[d.id] = true; save(); A.render(); break; }
       case "doc-lmv": { const d = W.S.docs[i]; if (!d) return; const all = [{ t: d.ut || "", u: d.u || "" }].concat(d.ls || []), a = +t.dataset.j + 1, b = a + (+t.dataset.d); if (b < 0 || b >= all.length) return; const x = all[a]; all[a] = all[b]; all[b] = x; d.ut = all[0].t; d.u = all[0].u; d.ls = all.slice(1); ui.docOpen[d.id] = true; save(); A.render(); return; }
       case "doc-ldel": { const d = W.S.docs[i]; d.ls.splice(+t.dataset.j, 1); ui.docOpen[d.id] = true; save(); A.render(); break; }
       case "doc-star": W.S.docs[i].tip = !W.S.docs[i].tip; save(); A.render(); break;
