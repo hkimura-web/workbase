@@ -1556,7 +1556,7 @@
    "ut": ""
   },
   {
-   "b": "💽【GAS】朝の連絡ﾐﾗｰﾘﾝｸﾞ：外部AI共有用「【AI読込用ミラー】朝の連絡データ」作成。毎朝自動で裏方として動く最新の同期プログラム。\n🧠【AI読込用ミラー】朝の連絡データ：別のAIに共有して読ませるための最新データ出力先。\n月初のメンテナンス手順\n❶{red:GSアカウントの「朝の連絡ミラーリング」}(https://script.google.com/u/0/home/projects/1Fc7XFtW301-kXlmPzBe0uQkgaMv3Nygvxu83G3u-VvGHrWAHEJKboJ_H/edit?pageId=none)に、新しい月のファイルIDを2つコピーする。\n1. **新しい月の「全体連絡」GoogleドキュメントのID**\n* 例：`[https://docs.google.com/document/d/](https://docs.google.com/document/d/)【ここをコピー】/edit`\n2. **新しい月の「S1学年連絡」スプレッドシートのID**\n* 例：`[https://docs.google.com/spreadsheets/d/](https://docs.google.com/spreadsheets/d/)【ここをコピー】/edit`\n\n学校側GASの SOURCE_DOC_ID だけを新しい月のドキュメントIDに書き換えるだけで、個人側GASは一切触らなくても毎月そのまま動き続けます\n",
+   "b": "💽【GAS】朝の連絡ﾐﾗｰﾘﾝｸﾞ：外部AI共有用「【AI読込用ミラー】朝の連絡データ」作成。毎朝自動で裏方として動く最新の同期プログラム。\n🧠【AI読込用ミラー】朝の連絡データ：別のAIに共有して読ませるための最新データ出力先。\n月初のメンテナンス手順\n{red:GSアカウントの「朝の連絡ミラーリング」}(https://script.google.com/u/0/home/projects/1Fc7XFtW301-kXlmPzBe0uQkgaMv3Nygvxu83G3u-VvGHrWAHEJKboJ_H/edit?pageId=none)に、新しい月のファイルIDを2つコピーする。\n1. **新しい月の「全体連絡」GoogleドキュメントのID**\n* 例：`[https://docs.google.com/document/d/](https://docs.google.com/document/d/)【ここをコピー】/edit`\n2. **新しい月の「S1学年連絡」スプレッドシートのID**\n* 例：`[https://docs.google.com/spreadsheets/d/](https://docs.google.com/spreadsheets/d/)【ここをコピー】/edit`\n\n学校側GASの SOURCE_DOC_ID だけを新しい月のドキュメントIDに書き換えるだけで、個人側GASは一切触らなくても毎月そのまま動き続けます\n",
    "id": "d1794667549054",
    "img": [],
    "ls": [
