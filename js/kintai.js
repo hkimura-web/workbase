@@ -30,9 +30,21 @@
     const arr = (k, dk) => { s[k] = (Array.isArray(s[k]) ? s[k] : []).filter(r => r && typeof r === "object" && okd(r[dk])).map(r => Object.assign({}, r, { id: String(r.id || uid()) })); };
     arr("yk", "date"); arr("ot", "date"); arr("tu", "date"); arr("ev", "date");
     s.fh = (Array.isArray(s.fh) ? s.fh : []).filter(r => r && typeof r === "object").map(r => Object.assign({}, r, { id: String(r.id || uid()) }));
+    s.heat = heatMig(s.heat);
     s.upd = s.upd || 0;
     return s;
   }
+  /* ---------- ヒーターの確認（冬の間、帰る前に必ず切る） ---------- */
+  const HDEF = () => ({ on: false, from: "", to: "", at: "18:00", wk: 0, done: {}, askS: "", askE: "", skip: 0 });
+  function heatMig(h) {
+    h = h && typeof h === "object" && !Array.isArray(h) ? h : {};
+    const d = HDEF(); d.on = !!h.on; d.from = okd(h.from) ? h.from : ""; d.to = okd(h.to) ? h.to : "";
+    d.at = /^\d{1,2}:\d{2}$/.test(h.at) ? h.at : "18:00"; d.wk = h.wk ? 1 : 0; d.askS = okd(h.askS) ? h.askS : ""; d.askE = okd(h.askE) ? h.askE : ""; d.skip = +h.skip || 0;
+    const old = J.addDays(J.ds(new Date()), -400);
+    if (h.done && typeof h.done === "object") Object.keys(h.done).forEach(k => { if (okd(k) && k >= old && typeof h.done[k] === "string") d.done[k] = h.done[k].slice(0, 8); });
+    return d;
+  }
+  const hmark = (d, long) => { const v = Q.S.heat && Q.S.heat.done[d]; return v ? ' <span class="khm" title="ヒーター確認：' + esc(v) + '">🔥' + (v === "使わず" ? "－" : "✓" + (long ? v : "")) + "</span>" : ""; };
   const fresh = () => mig({});
 
   /* ---------- 読み込み・保存（他のモードと同じ安全のしくみ） ---------- */
@@ -146,6 +158,12 @@
     return m;
   }
 
+  A.kintai.heat = {
+    ready: () => Q.ready,
+    get: () => (Q.ready ? Q.S.heat : null),
+    update: fn => { if (!Q.ready) return; fn(Q.S.heat); save(); A.render && A.render(); },
+  };
+
   /* ---------- 授業側とのつながり ---------- */
   const kinEv = d => { const e = Q.ready && Q.S.ev.find(x => x.date === d); return e ? e.text : ""; };
   A.evOf = d => (A.st && A.st.events && A.st.events[d]) || kinEv(d) || "";
@@ -193,6 +211,16 @@
     const f = fhY(y), cnt = s => f.filter(r => fhSt(r) === s).length;
     return [["有給の未申請", ykY(y).filter(r => r.status !== "申請済").length, "yk"], ["超過勤務の未申請", Q.S.ot.filter(r => fy(r.date) === y && r.status !== "申請済").length, "ot"], ["振替休日の未申請", cnt("未申請"), "fh"], ["振替日が未定", cnt("振替日未定"), "fh"], ["要確認の振替休日", cnt("要確認"), "fh"]];
   }
+  const hhmm = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  function heatCard() {
+    const H = Q.S.heat, n = now(), dn = H.done[n];
+    let b;
+    if (!H.on) b = '<div class="kbig" style="font-size:20px">お休み中</div><div class="note">冬になったら、始めてください（11月20日ごろに、聞きます）</div><button class="btn on" data-kact="heat-on">今日から始める</button>';
+    else b = '<div class="kbig ' + (dn ? "ok" : "bad") + '" style="font-size:20px">' + (dn ? (dn === "使わず" ? "今日は使っていない" : "✓ " + esc(dn) + " に切った") : "まだ確認されていません") + '</div><div class="note">' + esc(H.at) + "から、画面で確認します（" + md(H.from || n) + "から）</div>" +
+      (dn ? "" : '<button class="btn on" data-kact="heat-done">いま切った（記録する）</button> ') + '<button class="btn" data-ktab="set">設定</button>';
+    return '<div class="kcard"><h3>🔥 ヒーターの確認</h3>' + b + "</div>";
+  }
+  const md = d => { const [, m, dd] = P(d); return m + "/" + dd; };
   function viewHome() {
     const y = ui.Y, b = set(), t = taken(y), rm = remain(y), duty = ykY(y).filter(r => r.kind !== "時間休").reduce((a, r) => a + days(r), 0);
     const hf = ykY(y).filter(r => r.kind === "半休").length, hh = ykY(y).filter(r => r.kind === "時間休").reduce((a, r) => a + (+r.hours || 0), 0);
@@ -200,7 +228,7 @@
     const f = fhY(y), cnt = s => f.filter(r => fhSt(r) === s).length, td = todos(y), n = now();
     const nx = a => a.filter(d => d >= n).sort()[0], nk = nx(Q.S.yk.map(r => r.date)), nf = nx(Q.S.fh.filter(r => r.kind === "振替休日").flatMap(r => [r.d1, r.d2]).filter(Boolean));
     let h = askH() + hdr("有給・超過勤務・振替休日") + yearSel();
-    h += '<div class="kgrid">' +
+    h += '<div class="kgrid">' + heatCard() +
       '<div class="kcard"><h3>残有給</h3><div class="kbig">' + R(rm) + '日</div><div class="note">総枠 ' + R(b.base + carry(y)) + "日（付与" + b.base + "＋繰越" + R(carry(y)) + "）／取得 " + R(t) + "日</div></div>" +
       '<div class="kcard"><h3>取るべき有給（繰越上限' + b.cap + '日超過分）</h3><div class="kbig' + (rm > b.cap ? " bad" : "") + '">' + R(Math.max(0, rm - b.cap)) + "日</div></div>" +
       '<div class="kcard"><h3>5日義務（全休＋半休）</h3><div class="kbig' + (duty >= b.duty ? " ok" : "") + '">' + R(duty) + '日</div><div class="note">' + (duty >= b.duty ? "達成" : "あと" + R(b.duty - duty) + "日") + "（時間休は含めない）</div></div>" +
@@ -225,7 +253,7 @@
           const yy = mo >= 4 ? ui.Y : ui.Y + 1, dt = new Date(yy, mo - 1, d);
           if (dt.getMonth() !== mo - 1) { h += '<td class="na"></td>'; return; }
           const s = yy + "-" + pad(mo) + "-" + pad(d), k = m[s] || [], e = evObj(s), w = dt.getDay(), off = w === 0 || e.hol === "○", c = PRI.find(x => k.some(a => a[2] === x)) || "";
-          h += '<td class="' + c + (s === n ? " td" : "") + (!c && w === 6 ? " sa" : "") + (!c && off ? " su" : "") + '" title="' + esc([...k.map(a => a[0]), e.text].filter(Boolean).join(" / ")) + '">' + d + WD[w] + " " + esc(k.map(a => a[1]).join(" ")) + "</td>";
+          h += '<td class="' + c + (s === n ? " td" : "") + (!c && w === 6 ? " sa" : "") + (!c && off ? " su" : "") + '" title="' + esc([...k.map(a => a[0]), e.text].filter(Boolean).join(" / ")) + '">' + d + WD[w] + " " + esc(k.map(a => a[1]).join(" ")) + hmark(s) + "</td>";
         });
         h += "</tr>";
       }
@@ -239,7 +267,7 @@
       const s = yy + "-" + pad(mo) + "-" + pad(d), k = m[s] || [], e = evObj(s), w = new Date(yy, mo - 1, d).getDay(), off = w === 0 || w === 6 || e.hol === "○", ci = CK.indexOf(e.cat), c = PRI.find(x => k.some(a => a[2] === x)) || "";
       const inTerm = ts && s >= ts.start && s <= ts.end, ln = lm[s] || 0;
       const lt = inTerm ? (ln ? '<b>' + ln + "コマ</b>" : (off ? "" : '<span class="ok">授業なし</span>')) : '<span class="note">－</span>';
-      h += '<tr class="' + (s === n ? "td" : "") + '"><td class="' + (w === 6 ? "sa" : off ? "su" : "") + '">' + mo + "/" + d + "(" + WD[w] + ")" + (e.hol === "○" ? " 休" : "") + "</td><td>" + lt + '</td><td class="' + c + '">' + esc(k.map(a => a[0]).join(" ")) + '</td><td class="' + (ci >= 0 ? "k" + (ci + 1) : "") + '">' + esc(e.cat || "") + '</td><td class="' + (/閉鎖|休校|休業/.test(e.text || "") ? "hl" : "") + '" style="white-space:normal">' + esc(e.text || "") + "</td><td>" + (!off && ui.pk && !k.length ? '<button class="btn sm" data-kact="assign" data-d="' + s + '">ここを振替日に</button>' : "") + "</td></tr>";
+      h += '<tr class="' + (s === n ? "td" : "") + '"><td class="' + (w === 6 ? "sa" : off ? "su" : "") + '">' + mo + "/" + d + "(" + WD[w] + ")" + (e.hol === "○" ? " 休" : "") + "</td><td>" + lt + '</td><td class="' + c + '">' + esc(k.map(a => a[0]).join(" ")) + hmark(s, 1) + '</td><td class="' + (ci >= 0 ? "k" + (ci + 1) : "") + '">' + esc(e.cat || "") + '</td><td class="' + (/閉鎖|休校|休業/.test(e.text || "") ? "hl" : "") + '" style="white-space:normal">' + esc(e.text || "") + "</td><td>" + (!off && ui.pk && !k.length ? '<button class="btn sm" data-kact="assign" data-d="' + s + '">ここを振替日に</button>' : "") + "</td></tr>";
     }
     return h + "</table></div>" + (ts ? '<p class="note">授業のコマ数は、いま開いている学期（' + esc(ts.name) + "）の分だけです。</p>" : "");
   }
@@ -254,6 +282,13 @@
     const b = set(), y = ui.Y, num = (k, l) => "<label>" + l + '<input type="number" step="0.5" data-kset="' + k + '" value="' + b[k] + '"></label>';
     let h = askH() + hdr("設定");
     h += '<section class="panel p-kin"><header class="panel-h"><h2>有給などの基準</h2></header><div class="panel-b"><div class="ksetg">' + num("base", "年間の付与日数") + num("cap", "繰越の上限（日）") + num("hpd", "1日の時間数") + num("halfMax", "半休の上限（回）") + num("hourMax", "時間休の上限（時間）") + num("duty", "取得義務（日）") + '</div><label>' + y + '年度の繰越日数（空欄のときは、前の年度の残りから自動で計算）</label><input type="number" step="0.5" data-kset="carry" value="' + (b.carry[y] != null && b.carry[y] !== "" ? b.carry[y] : "") + '" style="max-width:160px"><div style="margin-top:8px">' + yearSel() + "</div></div></section>";
+    const H = Q.S.heat;
+    h += '<section class="panel p-kin"><header class="panel-h"><h2>🔥 ヒーターの確認</h2></header><div class="panel-b">' +
+      '<p class="note" style="margin-top:0">冬の間、帰る前にヒーターを切ったか確認します。時刻になると、画面いっぱいに出て、「切った」を押すまで操作できません。「あとで」は、20分後・20分後・そのあとは5分ごとに出ます。押した時刻は、勤怠カレンダーに記録されます。</p>' +
+      '<p><b>いまの状態：' + (H.on ? "確認中（" + md(H.from || now()) + "から" + (H.to ? "、" + md(H.to) + "まで" : "") + "）" : "お休み中") + "</b>　" + (H.on ? '<button class="btn" data-kact="heat-off">今日で終わりにする</button>' : '<button class="btn on" data-kact="heat-on">今日から始める</button>') + "</p>" +
+      '<div class="ksetg"><label>確認を始める時刻<input type="time" data-kheat="at" value="' + esc(H.at.replace(/^(\d):/, "0$1:")) + '"></label><label class="kck"><input type="checkbox" data-kheat="wk"' + (H.wk ? " checked" : "") + "> 土日も確認する</label></div>" +
+      '<p><button class="btn" data-kact="heat-test">確認画面を試しに出す</button> <button class="btn" data-kact="heat-notify">この端末の通知を許可する</button></p>' +
+      '<p class="note">11月20日ごろに「始めますか？」、3月10日ごろに「終わりにしますか？」と聞きます。スマホへのメール通知は、tools/heater.gs（手順つき）です。</p></div></section>';
     h += '<section class="panel p-kin"><header class="panel-h"><h2>今の「勤怠管理」アプリから引き継ぐ</h2></header><div class="panel-b"><p class="note" style="margin-top:0">今のアプリの「バックアップ書き出し」で出るファイルを開き、中の文章をすべてコピーして、下に貼ってください。（行事予定だけの文章でも読み込めます。）</p><textarea id="k_imp" rows="4" placeholder="ここに貼り付け"></textarea><div class="btns" style="margin-top:6px"><button class="btn" data-kact="import">貼った内容で読み込む</button></div>' + (ui.msg ? '<p class="note">' + esc(ui.msg) + "</p>" : "") + "</div></section>";
     h += '<section class="panel p-kin"><header class="panel-h"><h2>バックアップ</h2></header><div class="panel-b"><button class="btn" data-kact="export">ファイルに書き出す</button></div></section>';
     return h;
@@ -309,6 +344,11 @@
         else { Q.S = mig(o); ui.msg = "読み込みました（有給 " + Q.S.yk.length + "件・超過勤務 " + Q.S.ot.length + "件・振替時間休 " + Q.S.tu.length + "件・振替休日 " + Q.S.fh.length + "件・行事 " + Q.S.ev.length + "件）。"; }
         save(); A.render(); return;
       }
+      case "heat-on": { const H = S0.heat; H.on = true; H.from = now(); H.to = ""; H.skip = 0; save(); A.render(); return; }
+      case "heat-off": if (root.confirm("ヒーターの確認を、今日で終わりにしますか？（来シーズンにまた始められます）")) { const H = S0.heat; H.on = false; H.to = now(); save(); A.render(); } return;
+      case "heat-done": { S0.heat.done[now()] = hhmm(); save(); A.render(); return; }
+      case "heat-test": if (A.heater) A.heater.test(); return;
+      case "heat-notify": if (A.heater) A.heater.notify(); return;
       case "export": {
         const url = URL.createObjectURL(new Blob([J.toJSON(Q.S)], { type: "application/json" })), el = document.createElement("a");
         el.href = url; el.download = "kintai-" + now() + ".json"; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); return;
@@ -320,6 +360,11 @@
     if (t.dataset && t.dataset.kchg) {
       if (t.dataset.kchg === "y") { ui.Y = +t.value; ui.ed = null; A.render(); } else if (t.dataset.kchg === "pk") ui.pk = t.value;
       return;
+    }
+    if (t.dataset && t.dataset.kheat) {
+      const H = Q.S.heat, k = t.dataset.kheat;
+      if (k === "at" && /^\d{1,2}:\d{2}$/.test(t.value)) H.at = t.value; else if (k === "wk") H.wk = t.checked ? 1 : 0;
+      save(); return;
     }
     if (t.dataset && t.dataset.kset) {
       const k = t.dataset.kset, b = Q.S.set;
