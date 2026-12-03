@@ -70,6 +70,17 @@
       s.docs.forEach(d => { if (["d3", "d4", "d5", "d15", "d16", "d17"].includes(d.id)) d.tip = true; });
       s.v = 3;
     }
+    if (s.v < 4) {   /* 陸上部マニュアルから入れた手順メモ（1回だけ。消しても戻らない） */
+      DOCS.forEach(d => { if (d.nw && !s.docs.find(x => x.id === d.id)) s.docs.push(JSON.parse(JSON.stringify(d))); });
+      s.v = 4;
+    }
+    if (s.v < 5) {   /* 申込サイト（NANS）の手順を、手順メモから外す（1回だけ） */
+      ["rk1", "rk2"].forEach(id => { const d = s.docs.find(x => x.id === id), n = DOCS.find(x => x.id === id); if (d && n && /NANS/.test(String(d.b))) { d.t = n.t; d.b = n.b; } });
+      [["新人大会 横浜地区予選", "2026年度：7/20〜8/14。要項は、県陸協のHPに出る。返信用封筒は、入れなくてよい。", "2026年度：7/20〜8/14。要項は、県陸協のHPに出る。"],
+       ["私学大会 登録", "要項は、私学のページ（https://kanagawa-shigaku-athletics.jimdofree.com/）。6月20日ごろに発表。Web申込のあと、一覧表を郵送（2026年度：締切 7/24）。", "要項は、私学のページ（https://kanagawa-shigaku-athletics.jimdofree.com/）。6月20日ごろに発表。申込のあと、一覧表を郵送（2026年度：締切 7/24）。"]]
+        .forEach(f => { const t = s.tasks.find(x => String(x.t).indexOf(f[0]) === 0 && x.n === f[1]); if (t) t.n = f[2]; });
+      s.v = 5;
+    }
     s.docs = s.docs.filter(d => !(d.t === "新しいTips" && !String(d.b || "").trim() && !d.u && !(d.ls || []).length)); /* 追加ボタンで作ってしまった空のTipsは消す */
     s.docs.forEach(d => { if (d.tag === undefined) d.tag = TAGDEF[d.id] || ""; });
     s.docs.forEach(d => { d.img = (DOCS.find(x => x.id === d.id) || {}).img || d.img || []; d.b = san(d.b); d.t = san(d.t); d.u = d.u || ""; d.ut = typeof d.ut === "string" ? d.ut : ""; d.ls = (Array.isArray(d.ls) ? d.ls : []).filter(x => x && typeof x === "object").slice(0, 14).map(x => ({ t: String(x.t || ""), u: String(x.u || "") })); });

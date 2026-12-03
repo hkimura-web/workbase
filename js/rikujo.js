@@ -32,9 +32,10 @@
     return { id: String(m.id || uid()), y: +m.y || 2026, n: String(m.n || "（名前なし）"), lv: LV.includes(m.lv) ? m.lv : "", d1: okd(m.d1) ? m.d1 : "", d2: okd(m.d2) ? m.d2 : "", r1: okd(m.r1) ? m.r1 : "", r2: okd(m.r2) ? m.r2 : "",
       st: stOf(m.st, STEPS.map(x => x[0])), dir: url(m.dir), lk, nt: String(m.nt || ""), rs: (Array.isArray(m.rs) ? m.rs : []).filter(x => Array.isArray(x) && url(x[1])).map(x => [String(x[0] || ""), url(x[1])]) };
   }
+const TIPS1 = [["第1回横浜市記録会", false, "・市陸協の高校最初の大会なので、ゼッケンは当日配られる（横浜ナンバー）。1年間、保管して、その年の横浜陸協の大会で使う。"], ["総体横浜地区予選", false, "・競技場の開門は7:30（テントの場所取りは、早い者順）。引率顧問は、8:00〜8:30に本部審判受付で、必要書類を出す。\n・トラック種目は、招集場所で腰ナンバー（レーン番号）が配られる。5000・3000・5000Wは、特別ナンバーカード（返却しない）。県大会に出たら、腰ナンバーも登録番号になる。\n・8:30までに、各校から補助員1名以上が、本部前に集合する。上位16位が県大会。\n・駐車場は満車になりやすい。6:50に家を出て、7:20に競技場に着いた年がある。スタンドは、屋根の下の席を取る。"], ["通信陸上大会", false, "・引率顧問は審判あり。服装を指定されるが（スラックス・白ポロ）、ジャージ・ハーフパンツでも問題なかった（2022年）。\n・ゼッケンは1005（1種目2名のときは1006）。リレーには、個人番号も必要。リレーオーダー用紙は、走順に書く。\n・上位15名が県大会。弁当はなく、お茶のみ。\n・申込ファイルは、第2回横浜市記録会で使ったエクセルの別タブ（県選抜のファイルではない）。私学の専門委員へメール。1校1種目1枚（リレー除く）・1人1種目。"], ["第1大会(", false, "・役員受付：1日目8:00〜8:30、2日目7:30〜8:00。参加状況報告書と出・欠場届を、受付で出す。領収書は2日目にもらう。\n・引率の服装：紺ポロシャツ・半パンでよい。\n・アスリートビブスは登録番号。腰ナンバーも登録番号で作るよう指示があったが、実際は、いつも通り受け取る形だった（2022年）。"], ["私学大会", false, "・要項は、私学のページ（https://kanagawa-shigaku-athletics.jimdofree.com/）。6月20日ごろに、メールなどで発表される年が多い。\n・Web申込のあと、一覧表を郵送する（締切に注意）。"], ["新人大会", false, "・県大会は、翌週・翌々週の2週間にわたって行われる。"], ["県大会", true, "・地区予選を突破すれば、手続きは不要（総体の県大会の場合）。プログラム編成のあと、時程・注意事項の入った封書が届く。\n・アスリートビブス・腰ナンバーは、登録番号で、各自で作る。\n・7時前に競技場に着くと、駐車場に止めやすい。8:15から全体打合せ（役員・顧問全員出席）。引率の服装は、なんでもよい。"], ["横浜市総合体育大会", false, "・来場時に「健康状況チェックシート」を顧問に出す。顧問は「参加状況報告書」「出・欠場届」を出す。\n・補助役員は、決勝兼周回記録兼時計員だった（2022年）。\n・申込データは、メールで送る。郵送の期限にも注意。"], ["第2大会(", false, "・プログラムの販売はない。横浜市陸協のHPから、参加状況報告書・リレーオーダー用紙・欠場届を印刷して持っていく（プログラム編成会議のあとに、訂正版が出る年がある。必ず最新を確認）。"]];   /* 旧マニュアルから、大会ごとの引率のコツ（[名前に含む言葉, 名前がそれと同じ, 文]）。1回だけ、2026年度の大会の備考に足す */
   function mig(s) {
     s = s && typeof s === "object" && !Array.isArray(s) ? s : {};
-    const out = { v: 1, upd: +s.upd || 0, seeded: s.seeded ? 1 : 0, meets: [], jaaf: [], jnote: String(s.jnote || ""), links: [], forms: {}, hownote: String(s.hownote || "") };
+    const out = { v: 1, upd: +s.upd || 0, seeded: s.seeded ? 1 : 0, tips1: s.tips1 ? 1 : 0, tips2: s.tips2 ? 1 : 0, meets: [], jaaf: [], jnote: String(s.jnote || ""), links: [], forms: {}, hownote: String(s.hownote || "") };
     out.meets = (Array.isArray(s.meets) ? s.meets : []).filter(m => m && typeof m === "object").map(migMeet);
     out.jaaf = (Array.isArray(s.jaaf) ? s.jaaf : []).filter(r => r && typeof r === "object").map(r => ({ id: String(r.id || uid()), y: +r.y || 2026, n: String(r.n || ""), st: stOf(r.st, JST.map(x => x[0])) }));
     out.links = (Array.isArray(s.links) ? s.links : []).filter(l => Array.isArray(l) && url(l[1])).map(l => [String(l[0] || "リンク"), url(l[1])]);
@@ -44,6 +45,14 @@
       out.meets = d.meets.map(migMeet); out.jaaf = d.jaaf.map(r => ({ id: String(r.id), y: r.y, n: r.n, st: stOf(r.st, JST.map(x => x[0])) }));
       out.jnote = String(d.jnote || ""); out.links = d.links.filter(l => url(l[1])); FORMK.forEach(f => { out.forms[f[0]] = url(d.forms && d.forms[f[0]]); }); out.seeded = 1;
     }
+    if (!out.tips2) {   /* 申込サイト（NANS）の時代の一行を、新人大会の備考から外す（1回だけ） */
+      out.meets.forEach(m => { if (m.n.indexOf("新人大会") >= 0) m.nt = m.nt.replace("・返信用封筒を送るように要項に書いてあっても、必要なし（あとで返却されるだけ）。\n", ""); });
+    }
+    if (!out.tips1) {
+      out.meets.filter(m => m.y === 2026).forEach(m => TIPS1.forEach(t => { if ((t[1] ? m.n === t[0] : m.n.indexOf(t[0]) >= 0) && m.nt.indexOf("【旧マニュアルより】") < 0) m.nt = (m.nt ? m.nt + "\n" : "") + "【旧マニュアルより】\n" + t[2]; }));
+      out.tips1 = 1;
+    }
+    out.tips2 = 1;
     return out;
   }
 
