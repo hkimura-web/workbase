@@ -197,7 +197,7 @@
         '<label class="tsimp"><input type="checkbox" data-mc="tip" data-k="' + esc(k) + '"' + (d.tip ? " checked" : "") + "> 重要（ホームの重要Tipsに出す）</label>" +
         '<label class="tsimp">重要Tipsのボタンを押したら： ' + sel("go", d.go || "", [["", "自動（説明が空なら資料をすぐ開く／説明があれば説明を出す）"], ["link", "いつも資料をすぐ開く"], ["detail", "いつも説明を出す"]]) + "</label>" +
         (it.c === "class" ? '<label>今日の授業で目立たせる言葉（空でもOK。例：古文，漢文。授業の単元名やクラス名に含まれると、授業の「今日」でこのTipsが目立ちます）</label><input type="text" value="' + esc(d.kw || "") + '" data-mf="kw" data-k="' + esc(k) + '" placeholder="例：古文，言語文化">' : "") +
-        '<div class="wlset"><b class="small">資料リンク（最大15個。名前は、押すボタンに出ます）</b>' + row(d.ut || "", d.u || "", "ut", "u", -1, "リンク1の名前") + ls.map((x, j) => row(x.t, x.u, "lt", "lu", j, "リンク" + (j + 2) + "の名前")).join("") + (1 + ls.length < 8 ? '<button class="btn sm" data-ma="ladd" data-k="' + esc(k) + '">＋ リンクを足す</button>' : "") + "</div>" +
+        '<div class="wlset"><b class="small">資料リンク（最大15個）　リンク先のアドレス（URL）と、ボタンに出す名前を入れます。足りないときは、下の「＋ リンクを足す」を押します</b>' + row(d.ut || "", d.u || "", "ut", "u", -1, "リンク1の名前") + ls.map((x, j) => row(x.t, x.u, "lt", "lu", j, "リンク" + (j + 2) + "の名前")).join("") + (1 + ls.length < 15 ? '<button class="btn sm" data-ma="ladd" data-k="' + esc(k) + '">＋ リンクを足す</button>' : "") + "</div>" +
         '<label>本文（「# 」見出し・「- 」箇条書き・「1. 」番号・「|表|」・上のボタンで 太字・赤字・青字・下線、[名前](URL) が使えます）</label>' + A.rt.bar() + '<textarea rows="24" data-mf="b" data-k="' + esc(k) + '">' + esc(d.b || "") + "</textarea>" + imgs(d) +
         (it.sk === "work" && A.work && A.work.usedByH ? A.work.usedByH(d) : "") +
         '<div class="btns"><button class="btn on" data-ma="done">編集を終える</button><button class="btn danger" data-ma="del" data-k="' + esc(k) + '">このメモを削除</button></div></div>';
