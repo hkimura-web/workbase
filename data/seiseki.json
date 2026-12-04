@@ -36,12 +36,12 @@
    "img": [],
    "ls": [
     {
-     "t": "監督表(2学期)",
-     "u": "https://docs.google.com/spreadsheets/d/1-fhMK442Fz0hZrvk4nIeWlDrFgBQKlI4QBvVphUXXqM/edit?gid=94812106#gid=94812106"
-    },
-    {
      "t": "問題チェックシート",
      "u": "https://docs.google.com/spreadsheets/d/1FpL11O-tpFm4BJv48DIvhMrtgP_yM0NiQQA-vPp_xuw/edit?gid=775904883#gid=775904883"
+    },
+    {
+     "t": "監督表(2学期)",
+     "u": "https://docs.google.com/spreadsheets/d/1-fhMK442Fz0hZrvk4nIeWlDrFgBQKlI4QBvVphUXXqM/edit?gid=94812106#gid=94812106"
     },
     {
      "t": "定期試験ｸﾗｽﾙｰﾑ",
@@ -1118,6 +1118,6 @@
    "t": "成績会議"
   }
  ],
- "upd": 1796368949108,
+ "upd": 1796368953830,
  "v": 1
 }
