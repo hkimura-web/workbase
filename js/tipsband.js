@@ -89,7 +89,7 @@
       if (A.ui.work && A.ui.work.tipSort) return;
       const it = map[t.dataset.k]; if (!it) return;
       $("wbody").innerHTML = '<h2 style="margin:0">' + esc(it.t) + "</h2>" + it.detail() + '<div class="dlg-btns"><button class="btn on" data-tbact="memo-go" data-e="1" data-k="' + esc(it.src + ":" + it.id) + '">✎ このメモを編集する</button><button class="btn" data-tbact="cl">閉じる</button></div>';
-      if (!$("wdlg").open) $("wdlg").showModal(); return;
+      if (!$("wdlg").open) $("wdlg").showModal(); $("wdlg").scrollTop = 0; return;   /* 開いたときは、いつも上から見せる（下のボタンに合わせて、下までスクロールしてしまわないように） */
     }
     if (a === "memo-go") {
       const k = t.dataset.k.split(":"), src = k[0], id = k.slice(1).join(":"); if (!A.memo) return;

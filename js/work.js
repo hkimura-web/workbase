@@ -498,7 +498,7 @@
   A.work.dueCount = () => dueList().length;
 
   /* ---------- 操作 ---------- */
-  function modal(h) { $("wbody").innerHTML = h; if (!$("wdlg").open) $("wdlg").showModal(); }
+  function modal(h) { $("wbody").innerHTML = h; if (!$("wdlg").open) $("wdlg").showModal(); $("wdlg").scrollTop = 0; }
   function cl() { if ($("wdlg").open) $("wdlg").close(); }
   function redraw() { if (A.ui.mode === "work") A.render(); else A.render(); }
   function toggle(id, m) {

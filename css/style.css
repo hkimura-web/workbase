@@ -1494,3 +1494,5 @@ dialog.hvdlg::backdrop{background:rgba(120,10,10,.9)}
 .khm{color:#c2410c;font-weight:700;white-space:nowrap}
 .ksetg .kck{display:flex;flex-direction:row;align-items:center;gap:8px;align-self:end;padding-bottom:8px}
 .ksetg .kck input{width:auto;margin:0}
+/* 手順メモの窓：長いときも、下のボタン（編集する・閉じる）は、いつも見える */
+dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);margin-top:12px;padding:10px 0 4px;border-top:1px solid var(--line);z-index:2}
