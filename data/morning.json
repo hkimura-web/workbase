@@ -1,6 +1,6 @@
 {
  "date": "2026-12-05",
- "made": "2026-12-05T20:00:04+09:00",
+ "made": "2026-12-06T00:00:04+09:00",
  "mode": "ai",
  "top": [],
  "sec": [
@@ -109,5 +109,6 @@
    ]
   }
  ],
- "model": "gemini-3.5-flash"
+ "model": "gemini-3.5-flash",
+ "stale": true
 }
