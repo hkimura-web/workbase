@@ -1499,3 +1499,6 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 
 /* 文字の大きさ（Aa／Aa+／Aa++）は、画面全体の拡大（zoom）で行っている。画面いっぱいの大きさ（vh・vw）は、その倍率（--z）で割って、画面からはみ出ないようにする */
 :root{--z:1}
+.aipmf{display:flex;gap:8px;align-items:center;margin:10px 0 0;padding:8px 10px;border:1px dashed #c9b8ee;border-radius:10px;background:#faf7ff;color:#4b2f9a;font-size:13px;cursor:pointer}
+.aipmf.on{background:#efe9fb;border-style:solid}
+.aipmf input{width:18px;height:18px;margin:0}

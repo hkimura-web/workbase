@@ -63,6 +63,8 @@
     return o;
   }
   function acctOpts(d, cur) { return d.accts.map(a => '<option value="' + a.id + '"' + (a.id === cur ? " selected" : "") + ">" + esc(SVN(a.s)[1] + "・" + a.n) + "</option>").join(""); }
+  /* 最新プロンプトの印のボタン（作業の行・作業中の窓で、同じものを使う） */
+  const pmBtn = j => ' <button class="aipmk' + (j.pm ? " on" : "") + '" data-ai="pm" data-id="' + j.id + '" title="' + (j.pm ? "最新プロンプトの印をはずす" : "この作業のプロンプトが一番育っているのはここ、の印をつける（同じ作業の他の印は外れます）") + '">' + (j.pm ? "📝 最新プロンプト " + pmDate(j.pm) : "📝 最新にする") + "</button>";
   function jobForm(d, j, isNew) {
     return '<div class="aiform" data-aiform="' + (isNew ? "new" : j.id) + '"><div class="aifh"><b>' + (isNew ? "作業を追加" : "作業を編集中") + '</b><button class="btn sm" data-ai="job-no" aria-label="閉じる">✕ 閉じる</button></div><div class="aigrid">' +
       '<label>作業の種類<select id="ai_e">' + (d.cats.some(c => c.e === j.e) ? "" : '<option value="' + esc(j.e) + '" selected>' + esc(j.e + " その他") + "</option>") + d.cats.map(c => '<option value="' + esc(c.e) + '"' + (c.e === j.e ? " selected" : "") + ">" + esc(c.e + " " + c.n) + "</option>").join("") + "</select></label>" +
@@ -71,6 +73,7 @@
       '<label>アカウント<select id="ai_a">' + acctOpts(d, j.a) + "</select></label>" +
       '<label>プロンプト（プロンプト集から選ぶ）<select id="ai_d">' + docOpts(d, j.pr ? "p:" + j.pr : (j.d || "")) + "</select></label>" +
       '<label class="w2">ひとこと<input type="text" id="ai_n" value="' + esc(j.n) + '" placeholder="例：2027ルビチェック"></label></div>' +
+      '<label class="aipmf' + (j.pm ? " on" : "") + '"><input type="checkbox" id="ai_pm"' + (j.pm ? " checked" : "") + '> <b>📝 最新プロンプト</b>　このアカウントのプロンプトが、いちばん育っている（同じ作業の、ほかの印は外れます）</label>' +
       '<div class="aibtns"><button class="btn" data-ai="job-ok" data-id="' + (isNew ? "" : j.id) + '">保存</button><button class="btn" data-ai="job-no">閉じる（保存しない）</button>' +
       (isNew ? "" : '<span class="aisp"></span><select id="ai_cp" aria-label="別のアカウントにも作る"><option value="">別のアカウントにも作る…</option>' + acctOpts(d, "").replace(/<option value="/, '<option value="') + '</select><button class="btn" data-ai="job-cp" data-id="' + j.id + '">コピーを作る</button><button class="btn danger" data-ai="job-del" data-id="' + j.id + '">削除</button>') + "</div></div>";
   }
@@ -79,7 +82,7 @@
     const a = acctOf(d, j.a), dd = j.d ? j.d.split(":") : null;
     return '<div class="aijob s-' + (j.st || "n") + (j.fl ? " fl" : "") + (j.pm ? " pm" : "") + '"><button class="aifl' + (j.fl ? " on" : "") + '" data-ai="flag" data-id="' + j.id + '" title="' + (j.fl ? "旗をはずす" : "いま一番これを使っている、の旗を立てる") + '" aria-label="メインの旗">⚑</button><span class="aie">' + esc(j.e) + '</span><div class="aijt"><b class="aitt" data-ai="ed" data-id="' + j.id + '" role="button" tabindex="0" title="押すと編集できます">' + esc(j.t) + "</b> " + stChip(j.st) + (j.n ? '<span class="ainote">' + esc(j.n) + "</span>" : "") +
       (j.pr && prOf(d, j.pr) ? ' <button class="btn sm" data-ai="pr-go" data-id="' + j.pr + '">📄 プロンプト</button><button class="btn sm" data-ai="pr-copy" data-id="' + j.pr + '">コピー</button>' : "") + (dd ? ' <button class="btn sm" data-ai="doc" data-s="' + esc(dd[0]) + '" data-id="' + esc(dd.slice(1).join(":")) + '">📄 プロンプト</button>' : "") +
-      (byAcct ? "" : ' <span class="aiwho' + (a && !avail(a) ? " wait" : "") + '">' + (a ? chipS(a) : "") + "</span>") + ' <button class="aipmk' + (j.pm ? " on" : "") + '" data-ai="pm" data-id="' + j.id + '" title="' + (j.pm ? "最新プロンプトの印をはずす" : "この作業のプロンプトが一番育っているのはここ、の印をつける（同じ作業の他の印は外れます）") + '">' + (j.pm ? "📝 最新プロンプト " + pmDate(j.pm) : "📝 最新にする") + "</button></div>" +
+      (byAcct ? "" : ' <span class="aiwho' + (a && !avail(a) ? " wait" : "") + '">' + (a ? chipS(a) : "") + "</span>") + pmBtn(j) + "</div>" +
       '<span class="aimv">' + (byAcct ? '<button class="btn sm" data-ai="up" data-id="' + j.id + '" aria-label="上へ">▲</button><button class="btn sm" data-ai="dn" data-id="' + j.id + '" aria-label="下へ">▼</button>' : "") + '<button class="btn sm" data-ai="ed" data-id="' + j.id + '" aria-label="編集">編集</button></span></div>';
   }
   /* 同じ名前の作業をまとめる（記憶：この端末） */
@@ -149,7 +152,7 @@
   function mainStrip(d) {
     const l = flagged(d);
     return fold("p:main", "aimain", true, "<b>⚑ 作業中</b>" + '<span class="note">' + (l.length ? l.length + "件　" : "") + "作業の左の旗を押すと、ここに並びます</span>",
-      (l.length ? l.map(j => { const a = acctOf(d, j.a); if (ui.ed === j.id && ui.edIn === "s") return '<div class="aijob editing">' + jobForm(d, j, false) + "</div>"; return '<div class="aimi" data-in="s"><button class="aifl on" data-ai="flag" data-id="' + j.id + '" title="旗をはずす" aria-label="旗をはずす">⚑</button><span class="aie">' + esc(j.e) + '</span><b class="aitt" data-ai="ed" data-id="' + j.id + '" role="button" tabindex="0" title="押すと編集できます">' + esc(j.t) + "</b> " + stChip(j.st) + (a ? ' <button class="aiwho' + (avail(a) ? "" : " wait") + '" data-ai="jump" data-id="' + a.id + '" title="このアカウントの場所へ">' + chipS(a) + (avail(a) ? "" : '<span class="aiwt">◌ 待ち（' + when(a.lim) + "〜）</span>") + "</button>" : "") + (j.n ? '<span class="ainote">' + esc(j.n) + "</span>" : "") + "</div>"; }).join("") : '<p class="note">旗を立てた作業はまだありません。</p>'));
+      (l.length ? l.map(j => { const a = acctOf(d, j.a); if (ui.ed === j.id && ui.edIn === "s") return '<div class="aijob editing">' + jobForm(d, j, false) + "</div>"; return '<div class="aimi" data-in="s"><button class="aifl on" data-ai="flag" data-id="' + j.id + '" title="旗をはずす" aria-label="旗をはずす">⚑</button><span class="aie">' + esc(j.e) + '</span><b class="aitt" data-ai="ed" data-id="' + j.id + '" role="button" tabindex="0" title="押すと編集できます">' + esc(j.t) + "</b> " + stChip(j.st) + (a ? ' <button class="aiwho' + (avail(a) ? "" : " wait") + '" data-ai="jump" data-id="' + a.id + '" title="このアカウントの場所へ">' + chipS(a) + (avail(a) ? "" : '<span class="aiwt">◌ 待ち（' + when(a.lim) + "〜）</span>") + "</button>" : "") + pmBtn(j) + (j.n ? '<span class="ainote">' + esc(j.n) + "</span>" : "") + "</div>"; }).join("") : '<p class="note">旗を立てた作業はまだありません。</p>'));
   }
   function nowStrip(d) {
     return fold("p:now", "ainow", true, '<b>アカウントの状態</b><span class="note"><span class="aip ok">● 使える</span> <span class="aip ok use">● 使用中の作業あり</span> <span class="aip wait">◌ 待ち（再開時刻〜）</span>　名前を押すと、そのアカウントの場所に移ります</span>', SV.map(s => {
@@ -310,7 +313,14 @@
       const t = val("ai_t").trim(); if (!t) { A.toast && A.toast("作業名を入れてください"); return; }
       const f = { e: val("ai_e"), st: val("ai_st"), t, a: val("ai_a"), n: val("ai_n").trim() }, dv = val("ai_d");
       if (dv.indexOf("p:") === 0) f.pr = dv.slice(2); else if (dv) f.d = dv;
-      if (id) { const j = d.jobs[jobAt()]; if (j) { if (j.fl) f.fl = 1; if (j.pm) f.pm = j.pm; Object.keys(j).forEach(k => { if (k !== "id") delete j[k]; }); Object.assign(j, f); } } else d.jobs.push(Object.assign({ id: nid(d, "j") }, f));
+      const wantPm = !!(document.getElementById("ai_pm") && document.getElementById("ai_pm").checked);
+      let cur = null;
+      if (id) { const j = d.jobs[jobAt()]; if (j) { if (j.fl) f.fl = 1; if (j.pm) f.pm = j.pm; Object.keys(j).forEach(k => { if (k !== "id") delete j[k]; }); Object.assign(j, f); cur = j; } } else { cur = Object.assign({ id: nid(d, "j") }, f); d.jobs.push(cur); }
+      if (cur) {   /* 最新プロンプトの印：つけるときは、同じ作業の、ほかの印を外す */
+        if (!wantPm) delete cur.pm;
+        else if (!cur.pm) { d.jobs.forEach(x => { if (x !== cur && pkey(x) === pkey(cur)) delete x.pm; }); const t0 = new Date(); cur.pm = t0.getFullYear() + "-" + String(t0.getMonth() + 1).padStart(2, "0") + "-" + String(t0.getDate()).padStart(2, "0"); }
+        else d.jobs.forEach(x => { if (x !== cur && pkey(x) === pkey(cur)) delete x.pm; });   /* 名前や種類を変えたときも、1つだけにそろえる */
+      }
       ui.ed = null; ui.na = null; return save();
     }
     if (a === "job-del") { const i = jobAt(); if (i >= 0 && root.confirm("「" + d.jobs[i].t + "」を削除しますか？")) { d.jobs.splice(i, 1); ui.ed = null; save(); } return; }
