@@ -153,7 +153,7 @@
    "id": "d1",
    "img": [],
    "ls": [],
-   "t": "📍ﾃｽﾄ・成績",
+   "t": "📍ﾃｽﾄ・成績ポータル",
    "tag": "seiseki",
    "tip": true,
    "u": "https://docs.google.com/spreadsheets/d/1KQE9tKWQsx0PwGnRogI59oAvlAlRAJSJuo8wQh0GIF8/edit?gid=1531524621#gid=1531524621",
@@ -1122,6 +1122,6 @@
    "t": "成績会議"
   }
  ],
- "upd": 1796546156971,
+ "upd": 1796546159756,
  "v": 1
 }
