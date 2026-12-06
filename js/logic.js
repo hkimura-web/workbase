@@ -49,7 +49,13 @@
     });
   }
   /* 特別日課（短縮授業・模試・行事の日）：st.days = [{id, from, to, name, off:[時限…]|"all", why, bell:{s,len,brk}|null}] */
-  function dayOf(st, d) { return ((st && st.days) || []).find(x => x && x.from && d >= x.from && d <= (x.to || x.from)) || null; }
+  /* 平常授業の最終日（st.regEnd＝期末試験の最終日）の翌日から、学期の終わりまでは、全部の時限を「授業なし」にする（特別日課がある日は、そちらが先） */
+  const POST = { id: "_post", from: "", name: "特別時間割期間", off: "all", why: "期末試験のあと（平常授業なし）", virtual: true };
+  function dayOf(st, d) {
+    const e = ((st && st.days) || []).find(x => x && x.from && d >= x.from && d <= (x.to || x.from));
+    if (e) return e;
+    return st && st.regEnd && st.term && d > st.regEnd && d <= st.term.end ? POST : null;
+  }
   function dayOff(st, d, p, cls) { const e = dayOf(st, d); if (!e) return null; if (cls && Array.isArray(e.ex) && e.ex.some(x => x && String(cls.name || "").indexOf(x) === 0)) return null; /* 「通常どおり授業をするクラス」（例：模試を受けないGLE）は授業なしにしない */ return e.off === "all" || (Array.isArray(e.off) && e.off.indexOf(p) >= 0) ? (e.why || e.name || "授業なし") : null; }
   /* その日の授業時間表。日課に「時間を変える」があれば、1限の開始・1コマの長さ・休み時間から作る。なければ普通の時間表 */
   function bellFor(st, d, base) {

@@ -1502,3 +1502,18 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 .aipmf{display:flex;gap:8px;align-items:center;margin:10px 0 0;padding:8px 10px;border:1px dashed #c9b8ee;border-radius:10px;background:#faf7ff;color:#4b2f9a;font-size:13px;cursor:pointer}
 .aipmf.on{background:#efe9fb;border-style:solid}
 .aipmf input{width:18px;height:18px;margin:0}
+
+/* ---- 特別時間割 ---- */
+.p-sp{border-top:3px solid #8a6ad8}
+.p-sp .panel-h{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line)}
+.sps{margin:0 0 10px}.spsn{display:block;font-size:13px;color:#4b2f9a;margin:0 0 4px}
+.spr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dotted var(--line);font-size:15px}
+.spr:last-child{border-bottom:0}
+.spp{min-width:2.6em;font-weight:700;color:var(--muted)}
+.spk{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid var(--line)}
+.spk.k-les{background:#e1ecfb;border-color:#bcd0ee;color:#274d86}
+.spk.k-lhr{background:#e4f4ea;border-color:#b5dcc3;color:#1f5a38}
+.spk.k-tan{background:#efe9fb;border-color:#c9b8ee;color:#4b2f9a}
+.spk.k-etc{background:#eee;color:#666}
+.spgd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:3px 0}.spdd{min-width:6.5em;font-size:13px;color:var(--muted)}
+.spbn{margin:0 0 12px}

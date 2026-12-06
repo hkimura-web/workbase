@@ -212,12 +212,13 @@
     all.forEach(({ s }) => s.pj.rows.forEach(r => rows.push(r)));
     rows.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ((a.periods || [0])[0] - (b.periods || [0])[0]) || (a.key < b.key ? -1 : 1));
     const evT = A.evOf ? A.evOf(asof) : st.events[asof];
-    const today = rows.filter(r => r.date === asof);
+    const spm = A.sp ? A.sp.mode(st, asof) : { post: false, base: asof }, post = spm.post;   /* 期末試験のあと：平常授業の「授業なし」は出さない */
+    const today = rows.filter(r => r.date === asof && !(post && r.off));
     const isToday = asof === J.ds(new Date());
     const WD = ["日", "月", "火", "水", "木", "金", "土"], wdn = WD[new Date(asof + "T00:00:00").getDay()];
     let h = (A.work ? A.work.morning() : "") +
       '<div class="pghd"><div><h2 class="pgt">Today</h2><p class="pgs">授業の予定と校務を、ここから。</p></div><div class="pgd num">' + md(asof) + " <small>" + wdn + "曜日" + (isToday ? "" : "（基準日）") + "</small></div></div>";
-    const nowP = panel("p-now", isToday ? "今日の授業" : md(asof) + "（" + dw(asof) + "）の授業", today.length ? today.length + "コマ" : "", (evT ? '<p class="note" style="margin:0 0 8px">行事：' + esc(evT) + "</p>" : "") + (A.kintai && A.kintai.dayNote(asof) ? '<p class="note kdn">' + esc(A.kintai.dayNote(asof)) + "</p>" : "") +
+    let nowP = (post && !today.length) ? "" : panel("p-now", isToday ? "今日の授業" : md(asof) + "（" + dw(asof) + "）の授業", today.length ? today.length + "コマ" : "", (evT ? '<p class="note" style="margin:0 0 8px">行事：' + esc(evT) + "</p>" : "") + (A.kintai && A.kintai.dayNote(asof) ? '<p class="note kdn">' + esc(A.kintai.dayNote(asof)) + "</p>" : "") +
       (today.length ? '<div class="list">' + today.map(r => slotCard(r, true)).join("") + "</div>" : '<p class="note" style="margin:0">この日に担当授業はありません。</p>'));
     A.liveRows = today;
     if (isToday) h += liveHtml(today);
@@ -225,7 +226,10 @@
     h += A.tipsBand ? A.tipsBand("class") : "";
     h += (A.ai && A.ai.band ? A.ai.band() : "");   /* AIアカウント（重要Tipsと今朝のまとめの間） */
     h += (A.morning ? A.morning.band() : "");   /* 今朝のまとめ（重要Tipsと、今日の授業の間） */
-    h += '<div class="tworow' + (wkP ? (wkP.indexOf("p-slim") >= 0 ? " slim" : "") : " one") + '">' + nowP + wkP + "</div>";
+    const spP = A.sp ? A.sp.panel(st, spm.base) : "";   /* 特別時間割（今日・明日・これから1週間） */
+    if (A.sp) h += A.sp.banner(st, asof);
+    if (nowP && spP) h += spP; else nowP = nowP || spP;
+    h += '<div class="tworow' + (wkP && nowP ? (wkP.indexOf("p-slim") >= 0 ? " slim" : "") : " one") + '">' + nowP + wkP + "</div>";
     h += A.seiseki ? A.seiseki.todayPanel() : "";
     h += panel("p-rem", "担当クラスの授業進度", "残りの授業時間（" + md(asof) + "から）", tiles);
     const lim = addDays(asof, 7);
@@ -542,7 +546,7 @@
     let h = '<div class="gridbar">' + seg("gord", A.ui.gridOrder, [["class", "クラス順"], ["subject", "科目ごと"]]) +
       seg("gsub", A.ui.gridSubj, [["all", "すべて"], ["gen", "現代の国語"], ["lang", "言語文化"]]) +
       seg("gedit", A.ui.gridEdit ? "e" : "v", [["e", "編集"], ["v", "見るだけ"]]) +
-      '<button class="btn" data-act="gridtoday">今日の位置へ</button><button class="btn" data-act="days-open" title="短縮授業・模試・面談週間など、その日だけ時間割が変わる日を入れます">特別日課</button><button class="btn" data-act="newterm-open" title="学期（日付の範囲・クラス・時間割・行事）をアプリの中で作ります">＋ 新しい学期</button><button class="btn" data-act="carry-open" title="前の学期の計画・単元・教材を、この学期に写します">前の学期から引き継ぐ</button><button class="btn" data-act="url-open" title="各クラスのGoogle Classroomのリンクを設定します">Classroomリンク</button><button class="btn" data-act="flow-open" title="単元別タブで作った予定を、各クラスの計画に順に入れます">単元の予定を計画に入れる</button><span class="glegend"><span><i class="lg-gen"></i>現代の国語</span><span><i class="lg-lang"></i>言語文化</span><span><i style="background:var(--today-soft);border-color:var(--today)"></i>今日</span></span><span class="note">' + (A.ui.gridEdit ? "コマの中で単元・内容・記録を直接直せます。「詳細」で順番の入れ替えなど。" : "コマをタップすると、記録・休講・内容の書き換えができます。") + '</span></div>';
+      '<button class="btn" data-act="gridtoday">今日の位置へ</button><button class="btn" data-act="days-open" title="短縮授業・模試・面談週間など、その日だけ時間割が変わる日を入れます">特別日課</button><button class="btn" data-sp="open" title="期末試験のあとの、平常授業の終わりと、特別時間割（自分の分）を入れます">特別時間割</button><button class="btn" data-act="newterm-open" title="学期（日付の範囲・クラス・時間割・行事）をアプリの中で作ります">＋ 新しい学期</button><button class="btn" data-act="carry-open" title="前の学期の計画・単元・教材を、この学期に写します">前の学期から引き継ぐ</button><button class="btn" data-act="url-open" title="各クラスのGoogle Classroomのリンクを設定します">Classroomリンク</button><button class="btn" data-act="flow-open" title="単元別タブで作った予定を、各クラスの計画に順に入れます">単元の予定を計画に入れる</button><span class="glegend"><span><i class="lg-gen"></i>現代の国語</span><span><i class="lg-lang"></i>言語文化</span><span><i style="background:var(--today-soft);border-color:var(--today)"></i>今日</span></span><span class="note">' + (A.ui.gridEdit ? "コマの中で単元・内容・記録を直接直せます。「詳細」で順番の入れ替えなど。" : "コマをタップすると、記録・休講・内容の書き換えができます。") + '</span></div>';
     h += '<div class="gridwrap" tabindex="-1"><table class="gridt' + (A.ui.gridEdit ? " edit" : "") + '" style="--n:' + cls.length + '"><colgroup><col class="col-d"><col class="col-e">' + cls.map(() => '<col class="col-c">').join("") + "</colgroup><thead><tr>" +
       '<th class="c-date" rowspan="2">日</th><th class="c-ev" rowspan="2">行事</th>' +
       cls.map(c => '<th class="gh1 hs-' + subj(c.name) + '">' + (c.url ? '<a class="gcl" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" title="Google Classroomを新しいタブで開く">' + esc(c.short) + ' <span aria-hidden="true">↗</span></a>' : '<button class="gcl none" data-act="url-open" title="Google Classroomのリンクを設定する">' + esc(c.short) + ' <span aria-hidden="true">＋</span></button>') + "<small>" + esc(c.tt.map(t => J.DOW[t[0]] + t[1]).join("・")) + "</small></th>").join("") + "</tr><tr>" +

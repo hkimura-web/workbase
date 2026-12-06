@@ -20,6 +20,13 @@
         { id: "z2", from: "2026-11-11", to: "2026-11-12", name: "模擬試験", off: "all", why: "模擬試験", bell: null },
         { id: "z3", from: "2026-11-13", to: "2026-11-13", name: "面談週間（40分授業）", off: [5, 6, 7], why: "面談", bell: { s: 532, len: 40, brk: 8 } }];
     }
+    /* 2026年度2学期：期末試験は12/4まで。そのあとの特別時間割（木村の分）を、はじめに1回だけ入れる（画面で直せる・消せる） */
+    if (st.term && st.term.id === "2026-2") {
+      if (st.regEnd === undefined) st.regEnd = "2026-12-04";
+      if (!Array.isArray(st.sp)) st.sp = [
+        { id: "q1", d: "2026-12-08", p: 1, t: "S1 LHR" }, { id: "q2", d: "2026-12-08", p: 3, t: "S1-3 現国" }, { id: "q3", d: "2026-12-09", p: 2, t: "S1-1 現国" },
+        { id: "q4", d: "2026-12-10", p: 2, t: "S1 探究" }, { id: "q5", d: "2026-12-11", p: 3, t: "S1-5 現国" }, { id: "q6", d: "2026-12-14", p: 3, t: "S1-6 現国" }];
+    }
     /* 2026年度3学期：行事予定表と確認ずみの授業なしの日を、はじめに入れる */
     if (st.term && st.term.id === "2026-3" && window.WB_SEED_3) {
       if (!Object.keys(st.events).length) st.events = JSON.parse(JSON.stringify(window.WB_SEED_3.events));
