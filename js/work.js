@@ -100,7 +100,7 @@
     { const old = J.addDays(J.ds(new Date()), -3); Object.keys(mo.done).forEach(k => { if (k.slice(0, 10) < old) delete mo.done[k]; }); }
     if (!Array.isArray(s.tags) || !s.tags.length) s.tags = TAGS.map(t => ({ id: t[0], n: t[1], c: -1 }));
     s.tags = s.tags.filter(t => t && t.id).map(t => ({ id: String(t.id), n: String(t.n || "タグ"), c: A.rt.isHex(t.c) ? A.rt.nc(t.c) : (t.c >= 0 ? Math.min(8, +t.c) : -1) }));
-    s.moved = s.moved && typeof s.moved === "object" ? s.moved : {}; s.d = s.d || {}; s.cd = s.cd || {}; s.tipOrder = Array.isArray(s.tipOrder) ? s.tipOrder : []; s.fav = Array.isArray(s.fav) ? s.fav : []; s.mine = Array.isArray(s.mine) ? s.mine : [];
+    s.hide = Array.isArray(s.hide) ? s.hide.filter(x => typeof x === "string") : []; s.moved = s.moved && typeof s.moved === "object" ? s.moved : {}; s.d = s.d || {}; s.cd = s.cd || {}; s.tipOrder = Array.isArray(s.tipOrder) ? s.tipOrder : []; s.fav = Array.isArray(s.fav) ? s.fav : []; s.mine = Array.isArray(s.mine) ? s.mine : [];
     s.bell = bellMig(s.bell);
     s.roles = s.roles || ["担", "教", "部", "全"]; if (!s.fx3) { if (!s.roles.includes("全")) s.roles.push("全"); s.fx3 = 1; } if (!s.fx5) { if (!s.roles.includes("授")) s.roles.push("授"); s.tasks.forEach(t => { if (/^[123]学期の授業計画を作る/.test(t.t)) t.r = "授"; }); s.fx5 = 1; } /* 「授業」の区分を足し、授業計画の仕事をそこへ（1回だけ） */ /* 「教員共通」の区分を足す（1回だけ） */ s.g = s.g || "3";
     if (!s.y || s.y < FY) s.y = FY; /* 年度が変わると自動で新しい年度になる（完了チェックは年度ごとに別なので、未完了に戻る） */
@@ -248,12 +248,14 @@
   /* ---------- 画面の部品 ---------- */
   const imgs = d => (d.img || []).filter(k => IMG[k]).map(k => '<img class="wim" title="押すと大きく開きます" loading="lazy" src="' + IMG[k] + '" alt="">').join("");
   const linkOf = u => { const t = linkTitle(u); return '<a class="ml" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t) + "</a>"; };
-  function allLinks() {
+  /* リンク集の全部（消したリンクも含む）／消したリンクを除いたもの。元データ（work/links.json）は直せないので、消したリンクのアドレスを、S.hide に覚えておく */
+  function allLinksRaw() {
     const o = []; ((W.links && W.links.sections) || []).forEach(s => s.items.forEach(i => o.push({ t: i.t, u: i.u, sec: s.title, grp: s.group })));
     W.S.mine.forEach(i => o.push({ t: i.t, u: i.u, sec: i.sec || "自分で追加", grp: "自分で追加", mine: i.id }));
     return o;
   }
-  function linkTitle(u) { const f = allLinks().find(x => x.u === u); if (f) return f.t; const m = /^https?:\/\/([^/]+)/.exec(u); return m ? m[1] : u; }
+  const allLinks = () => allLinksRaw().filter(x => W.S.hide.indexOf(x.u) < 0);
+  function linkTitle(u) { const f = allLinksRaw().find(x => x.u === u); if (f) return f.t; const m = /^https?:\/\/([^/]+)/.exec(u); return m ? m[1] : u; }
   function item(t, m, tag) {
     const dn = isD(t, m);
     return '<div class="wit' + (dn ? " dn" : "") + (/^【出題】/.test(t.t) ? " wex" : /^【監督】/.test(t.t) ? " wkn" : "") + '"><input type="checkbox" aria-label="完了" ' + (dn ? "checked" : "") + ' data-wchg="tg" data-id="' + t.id + '" data-m="' + m + '"><div class="wbody" data-wact="op" data-id="' + t.id + '" data-m="' + m + '"><b class="tsedt" data-wact="eo" data-id="' + t.id + '" role="button" tabindex="0" title="押すと、名前・月日などをすぐ直せます">' + esc(t.t) + '</b> <span class="wc">' + RL[t.r] + (t.tg ? " " + tgl(t.tg) : "") + (t.dd && !t.rep ? " " + m + "/" + t.dd : "") + "</span>" + (tag || "") +
@@ -351,7 +353,7 @@
   function linkRow(x) {
     const fav = W.S.fav.indexOf(x.u) >= 0;
     return '<div class="wlink"><button class="wstar" data-wact="fav" data-u="' + esc(x.u) + '" aria-pressed="' + fav + '" title="★よく使う">' + (fav ? "★" : "☆") + '</button><a class="ml" href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.t) + "</a>" +
-      (x.mine ? '<button class="btn sm danger" data-wact="mine-del" data-id="' + esc(x.mine) + '">消す</button>' : "") + "</div>";
+      (ui.lEdit ? (x.mine ? '<button class="btn sm danger" data-wact="mine-del" data-id="' + esc(x.mine) + '">消す</button>' : '<button class="btn sm danger" data-wact="link-hide" data-u="' + esc(x.u) + '" data-t="' + esc(x.t) + '" title="このリンクを、一覧から消します（あとで戻せます）">消す</button>') : (x.mine ? '<button class="btn sm danger" data-wact="mine-del" data-id="' + esc(x.mine) + '">消す</button>' : "")) + "</div>";
   }
   function linkResults() {
     const q = nfkc(ui.q).split(/\s+/).filter(Boolean), secs = {};
@@ -373,8 +375,11 @@
     const grps = ["", "ポータル", "ICTマニュアル", "自分で追加"], nm = { "": "すべて" };
     const secs = []; ((W.links && W.links.sections) || []).forEach(s => { if (secs.indexOf(s.title) < 0) secs.push(s.title); });
     let h = '<div class="seg">' + grps.map(g => '<button data-wact="grp" data-v="' + g + '" aria-pressed="' + (ui.grp === g) + '">' + (nm[g] || g) + "</button>").join("") + "</div>";
-    h += '<div class="lbar"><input type="search" id="wq" class="lq" data-wf="lq" placeholder="リンクをさがす（例：勤怠　BLEND　推薦書　陸上）" value="' + esc(ui.q) + '" autocomplete="off"><label class="lfav"><input type="checkbox" data-wchg="favonly"' + (ui.fav ? " checked" : "") + '> ★だけ</label></div>';
+    h += '<div class="lbar"><input type="search" id="wq" class="lq" data-wf="lq" placeholder="リンクをさがす（例：勤怠　BLEND　推薦書　陸上）" value="' + esc(ui.q) + '" autocomplete="off"><label class="lfav"><input type="checkbox" data-wchg="favonly"' + (ui.fav ? " checked" : "") + '> ★だけ</label><button class="btn' + (ui.lEdit ? " on" : "") + '" data-wact="link-edit" aria-pressed="' + !!ui.lEdit + '" title="いらないリンク・リンク先がなくなったリンクを、一覧から消せます">' + (ui.lEdit ? "✓ 整理を終わる" : "🗑 リンクを整理する") + "</button></div>" +
+      (ui.lEdit ? '<p class="note" style="margin:0 0 8px">整理中です。消したいリンクの右の「消す」を押してください。消したリンクは、いちばん下の「消したリンク」から、元に戻せます。</p>' : "");
     h += '<div id="wres">' + linkResults() + "</div>";
+    const hid = allLinksRaw().filter(x => W.S.hide.indexOf(x.u) >= 0);
+    if (hid.length) h += '<details class="wdet"><summary><b>消したリンク</b> <span class="note">' + hid.length + "件</span></summary>" + hid.map(x => '<div class="wlink"><span class="ml" style="opacity:.7">' + esc(x.t) + '</span><span class="note">' + esc(x.sec) + '</span><button class="btn sm" data-wact="link-show" data-u="' + esc(x.u) + '">元に戻す</button></div>').join("") + "</details>";
     h += '<details class="wdet"><summary><b>＋ リンクを追加する</b></summary><div style="padding:6px 0"><label>名前</label><input type="text" id="wl_t" placeholder="例：新しい手順書"><label>URL</label><input type="text" id="wl_u" placeholder="https://…"><label>分類</label><select id="wl_s"><option value="">自分で追加（分類なし）</option>' + secs.map(s => "<option>" + esc(s) + "</option>").join("") + '</select><button class="btn on" data-wact="mine-add">追加</button></div></details>';
     return h + '<p class="note">リンク一覧の作成日：' + esc((W.links && W.links.built) || "—") + "（" + esc((W.links && W.links.year) || "") + "年度のシートから）。パスワード・IDはここには入れません。</p>";
   }
@@ -619,6 +624,9 @@
         if (!n || !/^https?:\/\//.test(u)) { root.alert("名前と、https:// から始まるURLを入れてください。"); break; }
         W.S.mine.push({ id: "m" + Date.now(), t: n, u, sec: $("wl_s").value }); save(); A.render(); break;
       }
+      case "link-edit": ui.lEdit = !ui.lEdit; A.render(); break;
+      case "link-hide": if (root.confirm("「" + (t.dataset.t || "このリンク") + "」を、リンク集から消しますか？\n（いちばん下の「消したリンク」から、元に戻せます）")) { const u = t.dataset.u; if (W.S.hide.indexOf(u) < 0) W.S.hide.push(u); W.S.fav = W.S.fav.filter(x => x !== u); save(); A.render(); } break;
+      case "link-show": W.S.hide = W.S.hide.filter(x => x !== t.dataset.u); save(); A.render(); break;
       case "mine-del": if (root.confirm("このリンクを消しますか？")) { W.S.mine = W.S.mine.filter(x => x.id !== id); save(); A.render(); } break;
       case "ics-lesson": {
         const r = lessonIcs($("lc1").checked);
