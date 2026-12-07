@@ -1517,3 +1517,5 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 .spk.k-etc{background:#eee;color:#666}
 .spgd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:3px 0}.spdd{min-width:6.5em;font-size:13px;color:var(--muted)}
 .spbn{margin:0 0 12px}
+.tsmb{padding:0 6px;font-size:12px;line-height:1.5;vertical-align:baseline}
+.tsmemo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}

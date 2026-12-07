@@ -146,6 +146,13 @@
     const i = k.indexOf(":"), c = k.slice(0, i), id = k.slice(i + 1), l = all();
     return l.find(x => x.d.id === id && x.c === c) || l.find(x => x.d.id === id) || null;   /* 分類が変わったあとの古い印でも、番号で見つかるように */
   };
+  /* 仕事（今日の校務の項目）から、その仕事の手順メモを新しく作る。作った場所と番号を返す */
+  A.memo.create = (c, title) => {
+    const dst = st(c); if (!dst) return null;
+    const d = { id: "d" + (uid++), t: title || "新しいメモ", b: "", u: "", ut: "", ls: [], tip: false, kw: "", img: [], tag: "", go: "" };
+    if (c !== sk(c)) d.cat = c;
+    dst.docs.unshift(d); touch(c); return { src: sk(c), id: d.id };
+  };
   A.memo.otherDocs = () => [["class", "授業"], ["test", "テスト成績"]].flatMap(([c, n]) => { const s = st(c); return s ? s.docs.map(d => ({ id: d.id, t: d.t, cat: n })) : []; });
 
   function move(it, to) {

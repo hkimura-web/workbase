@@ -52,7 +52,7 @@
   function mig(s) {
     s = s && typeof s === "object" ? s : {};
     s.v = 1; s.terms = (Array.isArray(s.terms) ? s.terms : []).filter(t => t && t.id && okd(t.E) && okd(t.G) && okd(t.M)).map(t => Object.assign({}, t, { name: String(t.name || "無題"), subs: Array.isArray(t.subs) ? t.subs.map(String) : [] }));
-    s.tasks = (Array.isArray(s.tasks) ? s.tasks : []).filter(t => t && t.id && okd(t.due)).map(t => ({ id: String(t.id), term: t.term, ph: Math.max(0, Math.min(3, +t.ph || 0)), title: String(t.title || ""), sub: String(t.sub || ""), due: t.due, done: !!t.done, url: String(t.url || ""), k: t.k ? String(t.k) : "" }));
+    s.tasks = (Array.isArray(s.tasks) ? s.tasks : []).filter(t => t && t.id && okd(t.due)).map(t => ({ id: String(t.id), term: t.term, ph: Math.max(0, Math.min(3, +t.ph || 0)), title: String(t.title || ""), sub: String(t.sub || ""), due: t.due, done: !!t.done, url: String(t.url || ""), k: t.k ? String(t.k) : "", mp: /^[a-z]+:\S+$/.test(String(t.mp || "")) ? String(t.mp) : "" }));
     if (Array.isArray(s.tpl)) s.tpl = s.tpl.filter(e => e && e.k && e.t).map(e => ({ k: String(e.k), p: Math.max(0, Math.min(3, +e.p || 0)), t: String(e.t), a: "EGM".indexOf(e.a) >= 0 ? e.a : "E", o: Math.round(+e.o) || 0, ps: e.ps ? 1 : 0 })); else delete s.tpl;
     s.pr = s.pr && typeof s.pr === "object" ? s.pr : {};
     if (!s.terms.some(t => t.id === s.cur)) s.cur = s.terms.length ? s.terms[s.terms.length - 1].id : null;
@@ -157,7 +157,7 @@
   const tag = t => { const [l, c] = dueLbl(t); return '<span class="' + c + '">' + l + "</span>"; };
   function row(t) {
     if (ui.te === t.id) return teForm(t);
-    return '<div class="wit' + (t.done ? " dn" : "") + '"><input type="checkbox" aria-label="完了" data-schg="tg" data-id="' + t.id + '"' + (t.done ? " checked" : "") + '><div class="wbody" style="cursor:default"><b class="tsedt" data-sact="task-edit" data-id="' + t.id + '" role="button" tabindex="0" title="押すと、名前や期限をその場で直せます">' + esc(t.title) + "</b>" + (t.sub ? ' <span class="wc">' + esc(t.sub) + "</span>" : "") + " " + tag(t) + (t.url ? ' <a class="ml" href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">資料を開く ↗</a>' : "") + "</div></div>";
+    return '<div class="wit' + (t.done ? " dn" : "") + '"><input type="checkbox" aria-label="完了" data-schg="tg" data-id="' + t.id + '"' + (t.done ? " checked" : "") + '><div class="wbody" style="cursor:default"><b class="tsedt" data-sact="task-edit" data-id="' + t.id + '" role="button" tabindex="0" title="押すと、名前や期限をその場で直せます">' + esc(t.title) + "</b>" + (t.sub ? ' <span class="wc">' + esc(t.sub) + "</span>" : "") + " " + tag(t) + (t.url ? ' <a class="ml" href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">資料を開く ↗</a>' : "") + (t.mp ? ' <button class="btn sm" data-sact="task-memo" data-id="' + t.id + '" title="この仕事の手順メモを開きます">📖 手順メモ</button>' : "") + "</div></div>";
   }
   const panel = (cls, title, count, body) => '<section class="panel ' + cls + '"><header class="panel-h"><h2>' + title + "</h2>" + (count ? '<span class="panel-n">' + count + "</span>" : "") + '</header><div class="panel-b">' + body + "</div></section>";
   const empty = m => '<p class="note" style="margin:0">' + m + "</p>";
@@ -204,7 +204,7 @@
     const all = mine();
     h += '<p class="note" style="margin-top:0">期限の変更や、資料のURLの登録ができます。URLを入れると、ホームの作業から「資料を開く」で飛べます。</p>';
     h += PH.map((n, i) => '<details class="wdet" data-ph="' + i + '"' + ((ui.det[i] !== undefined ? ui.det[i] : i === 0) ? " open" : "") + "><summary><b>" + n + '</b> <span class="note">' + all.filter(t => t.ph === i && t.done).length + "/" + all.filter(t => t.ph === i).length + '</span></summary><div class="tsl">' + all.filter(t => t.ph === i).sort(byDue).map(t =>
-      ui.te === t.id ? teForm(t) : '<div class="tser"><input type="checkbox" aria-label="完了" data-schg="tg" data-id="' + t.id + '"' + (t.done ? " checked" : "") + '><span class="tstt' + (t.done ? " dn" : "") + '">' + esc(t.title) + (t.sub ? ' <span class="wc">' + esc(t.sub) + "</span>" : "") + '</span><input type="date" value="' + t.due + '" data-schg="due" data-id="' + t.id + '"><input type="text" placeholder="資料・シートのURL" value="' + esc(t.url) + '" data-schg="url" data-id="' + t.id + '"><button class="btn sm" data-sact="task-edit" data-id="' + t.id + '" aria-label="名前と期限を直す">✎ 直す</button><button class="btn sm danger" data-sact="task-del" data-id="' + t.id + '" aria-label="この作業を消す">✕</button></div>').join("") + "</div></details>").join("");
+      ui.te === t.id ? teForm(t) : '<div class="tser"><input type="checkbox" aria-label="完了" data-schg="tg" data-id="' + t.id + '"' + (t.done ? " checked" : "") + '><span class="tstt' + (t.done ? " dn" : "") + '">' + esc(t.title) + (t.sub ? ' <span class="wc">' + esc(t.sub) + "</span>" : "") + (t.mp ? ' <button class="btn sm tsmb" data-sact="task-memo" data-id="' + t.id + '" title="この仕事の手順メモを開きます">📖</button>' : "") + '</span><input type="date" value="' + t.due + '" data-schg="due" data-id="' + t.id + '"><input type="text" placeholder="資料・シートのURL" value="' + esc(t.url) + '" data-schg="url" data-id="' + t.id + '"><button class="btn sm" data-sact="task-edit" data-id="' + t.id + '" aria-label="名前と期限を直す">✎ 直す</button><button class="btn sm danger" data-sact="task-del" data-id="' + t.id + '" aria-label="この作業を消す">✕</button></div>').join("") + "</div></details>").join("");
     h += '<details class="wdet" data-ph="add"' + (ui.det.add ? " open" : "") + '><summary><b>＋ 作業を1件足す</b></summary><div class="tsadd"><label>作業名</label><input type="text" id="ta_n"><div class="tsg2"><div><label>期限</label><input type="date" id="ta_d" value="' + today() + '"></div><div><label>工程</label><select id="ta_p">' + PH.map((n, i) => '<option value="' + i + '">' + n + "</option>").join("") + '</select></div></div><label class="tsck" style="margin:6px 0"><input type="checkbox" id="ta_i" checked> 次の学期・来年度にも引き継ぐ（ひな形に加える）</label><button class="btn on" data-sact="task-add">足す</button></div></details>';
     const own = Array.isArray(Q.S.tpl);
     h += '<details class="wdet" data-ph="tpl"' + (ui.det.tpl ? " open" : "") + '><summary><b>ひな形（次の学期・来年度に出る作業）</b> <span class="note">' + tpl().length + "件" + (own ? "・直してあります" : "・はじめの状態") + '</span></summary><div class="tsadd"><p class="note" style="margin:0 0 6px">「直す」「足す」「消す」で「引き継ぐ」を選ぶと、ここが書き換わります。期限は「試験日（または成績の日）の何日前・何日後」で持つので、来年の試験日に合わせて、自動でずれます。</p>' +
@@ -212,7 +212,7 @@
       (own ? '<button class="btn sm danger" data-sact="tpl-reset">ひな形をはじめの状態に戻す</button>' : "") + "</div></details>";
     return h;
   }
-  const teForm = t => '<div class="tser tse"><div class="tsg2"><div><label>作業名</label><input type="text" id="te_t" value="' + esc(t.title) + '"></div><div><label>期限</label><input type="date" id="te_d" value="' + t.due + '"></div></div><label class="tsck"><input type="checkbox" id="te_i" checked> 次の学期・来年度にも引き継ぐ（期限は「試験日の何日前」で覚えます）</label><div><button class="btn on" data-sact="task-edit-ok" data-id="' + t.id + '">保存</button> <button class="btn" data-sact="task-edit-cancel">やめる</button></div></div>';
+  const teForm = t => '<div class="tser tse"><div class="tsg2"><div><label>作業名</label><input type="text" id="te_t" value="' + esc(t.title) + '"></div><div><label>期限</label><input type="date" id="te_d" value="' + t.due + '"></div></div><div class="tsmemo"><b class="small">手順メモ（手順やリンクを書いておけます）</b> ' + (t.mp ? '<button class="btn sm" data-sact="task-memo" data-id="' + t.id + '">📖 開く</button> <button class="btn sm" data-sact="task-memo-edit" data-id="' + t.id + '">書く・直す</button> <button class="btn sm" data-sact="task-memo-off" data-id="' + t.id + '">つなぎをはずす</button>' : '<button class="btn sm" data-sact="task-memo-new" data-id="' + t.id + '">＋ この仕事の手順メモを作る</button>') + "</div>" + '<label class="tsck"><input type="checkbox" id="te_i" checked> 次の学期・来年度にも引き継ぐ（期限は「試験日の何日前」で覚えます）</label><div><button class="btn on" data-sact="task-edit-ok" data-id="' + t.id + '">保存</button> <button class="btn" data-sact="task-edit-cancel">やめる</button></div></div>';
   const prd = () => {
     const id = Q.S.cur; if (!Q.S.pr[id]) {
       let src = null; for (const t of Q.S.terms.slice().reverse()) if (t.id !== id && Q.S.pr[t.id]) { src = Q.S.pr[t.id]; break; }
@@ -453,6 +453,17 @@
         S0.tasks.push(nt); save(); A.render(); return;
       }
       case "task-edit": ui.te = id; ui.det[(tk0(id) || {}).ph] = true; A.render(); return;
+      case "task-memo": case "task-memo-edit": {
+        const x = tk0(id); if (!x || !x.mp || !A.memo) return; const i = x.mp.indexOf(":");
+        if (A.ui.mode !== "test") { A.ui.mode = "test"; }
+        A.memo.openDoc(x.mp.slice(0, i), x.mp.slice(i + 1), a === "task-memo-edit"); return;
+      }
+      case "task-memo-new": {
+        const x = tk0(id); if (!x || !A.memo || !A.memo.create) return;
+        const r = A.memo.create("test", x.title + (x.sub ? "（" + x.sub + "）" : "")); if (!r) return;
+        x.mp = r.src + ":" + r.id; ui.te = null; save(); A.memo.openDoc(r.src, r.id, true); return;
+      }
+      case "task-memo-off": { const x = tk0(id); if (x) { x.mp = ""; save(); A.render(); } return; }
       case "task-edit-cancel": ui.te = null; A.render(); return;
       case "task-edit-ok": {
         const x = tk0(id), T = cur(), n = V("te_t").trim(), d = V("te_d"); if (!x || !T || !n || !d) return;

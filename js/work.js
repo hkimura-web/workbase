@@ -516,7 +516,8 @@
     const t = W.S.tasks.find(x => x.id === id), p = W.S.docs.find(d => d.id === t.p) || (A.movedDoc && A.movedDoc(t.p)), dn = isD(t, m);
     modal('<h2 style="margin:0">' + esc(t.t) + '</h2><div class="note">' + (t.rep ? "毎月" : t.m + "月") + " ・ " + RL[t.r] + " ・ " + (t.tg ? tgl(t.tg) : "全学年") + "</div>" +
       (t.n ? '<div class="ww2">⚠ ' + nl(t.n) + "</div>" : "") +
-      (p ? '<details class="wdet" open><summary>' + esc(p.t) + "</summary><div>" + nl(p.b) + "</div>" + (dlinks(p).length ? '<div class="wlnks">' + lnkH(p) + "</div>" : "") + imgs(p) + "</details>" : "") +
+      (p ? '<details class="wdet" open><summary>' + esc(p.t) + "</summary><div>" + (p.b ? nl(p.b) : '<p class="note">まだ何も書いていません。「手順メモを書く・直す」から、手順やリンクを入れられます。</p>') + "</div>" + (dlinks(p).length ? '<div class="wlnks">' + lnkH(p) + "</div>" : "") + imgs(p) + "</details>" : "") +
+      (W.S.docs.find(d => d.id === t.p) ? '<p style="margin:6px 0"><button class="btn" data-wact="tmemo-edit" data-id="' + t.id + '">📖 手順メモを書く・直す（手順・リンク）</button></p>' : (!t.p ? '<p style="margin:6px 0"><button class="btn" data-wact="tmemo-new" data-id="' + t.id + '">＋ この仕事の手順メモを作る（手順・リンクを書ける）</button></p>' : "")) +
       (t.c.length ? "<b>完了前チェック</b>" : "") + t.c.map((c, i) => '<label class="wck"><input type="checkbox" ' + (W.S.cd[ck(t, i)] ? "checked" : "") + ' data-wchg="cc" data-id="' + t.id + '" data-i="' + i + '"> ' + esc(c) + "</label>").join("") +
       (t.u ? '<p><a href="' + esc(t.u) + '" target="_blank" rel="noopener">資料を開く ↗</a></p>' : "") + (t.lk.length ? "<p>" + t.lk.map(linkOf).join(" ") + "</p>" : "") +
       '<div class="note">📝 来年へのメモ(次の年度の注意として残ります)</div><textarea data-wchg="mk" data-id="' + t.id + '">' + esc(t.k) + "</textarea>" +
@@ -624,6 +625,12 @@
         if (!n || !/^https?:\/\//.test(u)) { root.alert("名前と、https:// から始まるURLを入れてください。"); break; }
         W.S.mine.push({ id: "m" + Date.now(), t: n, u, sec: $("wl_s").value }); save(); A.render(); break;
       }
+      case "tmemo-new": {
+        const tk = W.S.tasks.find(x => x.id === id); if (!tk || !A.memo || !A.memo.create) break;
+        const r = A.memo.create("work", tk.t); if (!r) break;
+        tk.p = r.id; save(); cl(); A.memo.openDoc(r.src, r.id, true); break;
+      }
+      case "tmemo-edit": { const tk = W.S.tasks.find(x => x.id === id); if (tk && tk.p && A.memo) { cl(); A.memo.openDoc("work", tk.p, true); } break; }
       case "link-edit": ui.lEdit = !ui.lEdit; A.render(); break;
       case "link-hide": if (root.confirm("「" + (t.dataset.t || "このリンク") + "」を、リンク集から消しますか？\n（いちばん下の「消したリンク」から、元に戻せます）")) { const u = t.dataset.u; if (W.S.hide.indexOf(u) < 0) W.S.hide.push(u); W.S.fav = W.S.fav.filter(x => x !== u); save(); A.render(); } break;
       case "link-show": W.S.hide = W.S.hide.filter(x => x !== t.dataset.u); save(); A.render(); break;
