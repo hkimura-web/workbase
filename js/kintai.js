@@ -35,15 +35,20 @@
     return s;
   }
   /* ---------- ヒーターの確認（冬の間、帰る前に必ず切る） ---------- */
-  const HDEF = () => ({ on: false, from: "", to: "", at: "18:00", wk: 0, done: {}, askS: "", askE: "", skip: 0 });
+  const HDEF = () => ({ on: false, from: "", to: "", at: "18:00", wk: 0, done: {}, askS: "", askE: "", skip: 0, no: [], yes: [] });
   function heatMig(h) {
     h = h && typeof h === "object" && !Array.isArray(h) ? h : {};
     const d = HDEF(); d.on = !!h.on; d.from = okd(h.from) ? h.from : ""; d.to = okd(h.to) ? h.to : "";
     d.at = /^\d{1,2}:\d{2}$/.test(h.at) ? h.at : "18:00"; d.wk = h.wk ? 1 : 0; d.askS = okd(h.askS) ? h.askS : ""; d.askE = okd(h.askE) ? h.askE : ""; d.skip = +h.skip || 0;
     const old = J.addDays(J.ds(new Date()), -400);
+    const dl = x => (Array.isArray(x) ? [...new Set(x.filter(v => okd(v) && v >= old))].sort() : []);   /* no＝この日は出さない／yes＝この日は出す（土日などでも） */
+    d.no = dl(h.no); d.yes = dl(h.yes).filter(v => d.no.indexOf(v) < 0);
     if (h.done && typeof h.done === "object") Object.keys(h.done).forEach(k => { if (okd(k) && k >= old && typeof h.done[k] === "string") d.done[k] = h.done[k].slice(0, 8); });
     return d;
   }
+  /* その日に、ヒーターの確認を出すか。土日は、はじめから出さない。カレンダーで決めた「出さない日」「出す日」が先 */
+  const heatBase = (h, d) => { const w = J.pd(d).getDay(); return !!h.wk || (w !== 0 && w !== 6); };
+  const heatOn = (h, d) => { if (!h || !h.on) return false; if (h.from && d < h.from) return false; if (h.to && d > h.to) return false; if (h.yes.indexOf(d) >= 0) return true; if (h.no.indexOf(d) >= 0) return false; return heatBase(h, d); };
   const hmark = (d, long) => { const v = Q.S.heat && Q.S.heat.done[d]; return v ? ' <span class="khm" title="ヒーター確認：' + esc(v) + '">🔥' + (v === "使わず" ? "－" : "✓" + (long ? v : "")) + "</span>" : ""; };
   const fresh = () => mig({});
 
@@ -162,6 +167,12 @@
     ready: () => Q.ready,
     get: () => (Q.ready ? Q.S.heat : null),
     update: fn => { if (!Q.ready) return; fn(Q.S.heat); save(); A.render && A.render(); },
+    isOnDay: d => !!Q.ready && heatOn(Q.S.heat, d),
+    /* ほかの端末で「切った」を押した記録を、いま取りに行く（まだ自分の端末に、保存していない変更があるときは、取りに行かない） */
+    sync: async () => {
+      if (!Q.ready || !Q.token || Q.saving || Q.dirty || Q.conflict || Q.ask || Q.needCreate || !Q.canSave) return false;
+      try { const r = await S.remoteGet(S.getSettings(), "data/kintai.json"); if (r.sha !== Q.sha && !Q.dirty && !Q.saving) { Q.sha = r.sha; Q.S = mig(JSON.parse(r.text)); } return true; } catch (e) { return false; }
+    },
   };
 
   /* ---------- 授業側とのつながり ---------- */
@@ -211,11 +222,30 @@
     const f = fhY(y), cnt = s => f.filter(r => fhSt(r) === s).length;
     return [["有給の未申請", ykY(y).filter(r => r.status !== "申請済").length, "yk"], ["超過勤務の未申請", Q.S.ot.filter(r => fy(r.date) === y && r.status !== "申請済").length, "ot"], ["振替休日の未申請", cnt("未申請"), "fh"], ["振替日が未定", cnt("振替日未定"), "fh"], ["要確認の振替休日", cnt("要確認"), "fh"]];
   }
+  /* ヒーターを出す日・出さない日を、カレンダーで決める */
+  const hcs = () => { if (!ui.hc) { const d = J.pd(now()); ui.hc = { y: d.getFullYear(), m: d.getMonth() + 1, a: "", b: "", rng: false }; } return ui.hc; };
+  function heatCalH(H) {
+    const c = hcs(), first = new Date(c.y, c.m - 1, 1), last = new Date(c.y, c.m, 0).getDate(), t = now();
+    const lo = c.a && c.b ? (c.a < c.b ? c.a : c.b) : c.a, hi = c.a && c.b ? (c.a < c.b ? c.b : c.a) : c.a;
+    let g = "";
+    ["日", "月", "火", "水", "木", "金", "土"].forEach(w => { g += '<span class="hcw">' + w + "</span>"; });
+    for (let i = 0; i < first.getDay(); i++) g += "<span></span>";
+    for (let d = 1; d <= last; d++) {
+      const s = c.y + "-" + pad(c.m) + "-" + pad(d), on = heatOn(H, s), ov = H.yes.indexOf(s) >= 0 ? "yes" : H.no.indexOf(s) >= 0 ? "no" : "", sel = lo && s >= lo && s <= hi;
+      g += '<button type="button" class="hcd ' + (on ? "on" : "off") + (ov ? " ov-" + ov : "") + (sel ? " sel" : "") + (s === t ? " today" : "") + '" data-kact="hc-day" data-d="' + s + '" title="' + (on ? "確認を出す日" : "確認を出さない日") + (ov === "yes" ? "（自分で「出す」にした日）" : ov === "no" ? "（自分で「出さない」にした日）" : "") + '"><b>' + d + "</b><i>" + (on ? "🔥" : "－") + "</i></button>";
+    }
+    return '<div class="hcal"><div class="hcn"><button class="btn sm" data-kact="hc-nav" data-v="-1" aria-label="前の月">◀</button><b>' + c.y + "年" + c.m + '月</b><button class="btn sm" data-kact="hc-nav" data-v="1" aria-label="次の月">▶</button>' +
+      '<label class="hcr"><input type="checkbox" data-kheat="hcr"' + (c.rng ? " checked" : "") + '> 範囲で選ぶ（はじめの日と、終わりの日を押す）</label></div>' +
+      '<p class="note" style="margin:4px 0">🔥＝確認を出す日　－＝出さない日。日を押すと、「出す」と「出さない」が入れかわります（土日は、はじめから「出さない」）。</p>' +
+      '<div class="hcg">' + g + "</div>" +
+      (c.rng && c.a ? '<div class="hcb"><b>' + md(lo) + (hi && hi !== lo ? "〜" + md(hi) : "") + '</b> を　<button class="btn" data-kact="hc-ap" data-v="no">出さない</button> <button class="btn" data-kact="hc-ap" data-v="yes">出す</button> <button class="btn" data-kact="hc-ap" data-v="auto">はじめの決まりに戻す</button> <button class="btn" data-kact="hc-ap" data-v="x">選びなおす</button></div>' : "") + "</div>";
+  }
   const hhmm = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
   function heatCard() {
     const H = Q.S.heat, n = now(), dn = H.done[n];
     let b;
     if (!H.on) b = '<div class="kbig" style="font-size:20px">お休み中</div><div class="note">冬になったら、始めてください（11月20日ごろに、聞きます）</div><button class="btn on" data-kact="heat-on">今日から始める</button>';
+    else if (!heatOn(H, n)) b = '<div class="kbig" style="font-size:20px">今日は確認しない日</div><div class="note">土日、または、カレンダーで「出さない」にした日です</div><button class="btn" data-ktab="set">設定</button>';
     else b = '<div class="kbig ' + (dn ? "ok" : "bad") + '" style="font-size:20px">' + (dn ? (dn === "使わず" ? "今日は使っていない" : "✓ " + esc(dn) + " に切った") : "まだ確認されていません") + '</div><div class="note">' + esc(H.at) + "から、画面で確認します（" + md(H.from || n) + "から）</div>" +
       (dn ? "" : '<button class="btn on" data-kact="heat-done">いま切った（記録する）</button> ') + '<button class="btn" data-ktab="set">設定</button>';
     return '<div class="kcard"><h3>🔥 ヒーターの確認</h3>' + b + "</div>";
@@ -286,7 +316,7 @@
     h += '<section class="panel p-kin"><header class="panel-h"><h2>🔥 ヒーターの確認</h2></header><div class="panel-b">' +
       '<p class="note" style="margin-top:0">冬の間、帰る前にヒーターを切ったか確認します。時刻になると、画面いっぱいに出て、「切った」を押すまで操作できません。「あとで」は、20分後・20分後・そのあとは5分ごとに出ます。押した時刻は、勤怠カレンダーに記録されます。</p>' +
       '<p><b>いまの状態：' + (H.on ? "確認中（" + md(H.from || now()) + "から" + (H.to ? "、" + md(H.to) + "まで" : "") + "）" : "お休み中") + "</b>　" + (H.on ? '<button class="btn" data-kact="heat-off">今日で終わりにする</button>' : '<button class="btn on" data-kact="heat-on">今日から始める</button>') + "</p>" +
-      '<div class="ksetg"><label>確認を始める時刻<input type="time" data-kheat="at" value="' + esc(H.at.replace(/^(\d):/, "0$1:")) + '"></label><label class="kck"><input type="checkbox" data-kheat="wk"' + (H.wk ? " checked" : "") + "> 土日も確認する</label></div>" +
+      '<div class="ksetg"><label>確認を始める時刻<input type="time" data-kheat="at" value="' + esc(H.at.replace(/^(\d):/, "0$1:")) + '"></label><label class="kck"><input type="checkbox" data-kheat="wk"' + (H.wk ? " checked" : "") + "> 土日も確認する（ふだんは、土日は出しません）</label></div>" + heatCalH(H) +
       '<p><button class="btn" data-kact="heat-test">確認画面を試しに出す</button> <button class="btn" data-kact="heat-notify">この端末の通知を許可する</button></p>' +
       '<p class="note">11月20日ごろに「始めますか？」、3月10日ごろに「終わりにしますか？」と聞きます。スマホへのメール通知は、tools/heater.gs（手順つき）です。</p></div></section>';
     h += '<section class="panel p-kin"><header class="panel-h"><h2>今の「勤怠管理」アプリから引き継ぐ</h2></header><div class="panel-b"><p class="note" style="margin-top:0">今のアプリの「バックアップ書き出し」で出るファイルを開き、中の文章をすべてコピーして、下に貼ってください。（行事予定だけの文章でも読み込めます。）</p><textarea id="k_imp" rows="4" placeholder="ここに貼り付け"></textarea><div class="btns" style="margin-top:6px"><button class="btn" data-kact="import">貼った内容で読み込む</button></div>' + (ui.msg ? '<p class="note">' + esc(ui.msg) + "</p>" : "") + "</div></section>";
@@ -346,6 +376,24 @@
       }
       case "heat-on": { const H = S0.heat; H.on = true; H.from = now(); H.to = ""; H.skip = 0; save(); A.render(); return; }
       case "heat-off": if (root.confirm("ヒーターの確認を、今日で終わりにしますか？（来シーズンにまた始められます）")) { const H = S0.heat; H.on = false; H.to = now(); save(); A.render(); } return;
+      case "hc-nav": { const c = hcs(); let m = c.m + Number(t.dataset.v), y = c.y; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } c.m = m; c.y = y; A.render(); return; }
+      case "hc-day": {
+        const c = hcs(), H = S0.heat, d = t.dataset.d;
+        if (c.rng) { if (!c.a || c.b) { c.a = d; c.b = ""; } else c.b = d; A.render(); return; }
+        const on = heatOn(H, d), base = heatBase(H, d);
+        H.no = H.no.filter(x => x !== d); H.yes = H.yes.filter(x => x !== d);
+        if (on && base) H.no.push(d); else if (!on && !base) H.yes.push(d);   /* 決まりと同じになるときは、印を付けない */
+        H.no.sort(); H.yes.sort(); save(); A.render(); return;
+      }
+      case "hc-ap": {
+        const c = hcs(), H = S0.heat, v = t.dataset.v;
+        if (v === "x") { c.a = c.b = ""; A.render(); return; }
+        const lo = c.b && c.b < c.a ? c.b : c.a, hi = c.b && c.b > c.a ? c.b : (c.b || c.a); if (!lo) return;
+        const days = []; for (let d = lo, n = 0; d <= hi && n < 190; d = J.addDays(d, 1), n++) days.push(d);
+        const set = new Set(days); H.no = H.no.filter(x => !set.has(x)); H.yes = H.yes.filter(x => !set.has(x));
+        days.forEach(d => { const base = heatBase(H, d); if (v === "no" && base) H.no.push(d); else if (v === "yes" && !base) H.yes.push(d); });
+        H.no.sort(); H.yes.sort(); c.a = c.b = ""; save(); A.render(); return;
+      }
       case "heat-done": { S0.heat.done[now()] = hhmm(); save(); A.render(); return; }
       case "heat-test": if (A.heater) A.heater.test(); return;
       case "heat-notify": if (A.heater) A.heater.notify(); return;
@@ -363,8 +411,9 @@
     }
     if (t.dataset && t.dataset.kheat) {
       const H = Q.S.heat, k = t.dataset.kheat;
+      if (k === "hcr") { const c = hcs(); c.rng = t.checked; c.a = c.b = ""; A.render(); return; }
       if (k === "at" && /^\d{1,2}:\d{2}$/.test(t.value)) H.at = t.value; else if (k === "wk") H.wk = t.checked ? 1 : 0;
-      save(); return;
+      save(); A.render(); return;
     }
     if (t.dataset && t.dataset.kset) {
       const k = t.dataset.kset, b = Q.S.set;

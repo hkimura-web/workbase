@@ -50,7 +50,9 @@ function heaterCheck() {
   if (H.to && today > H.to) return;
   if (H.done && H.done[today]) return;                 // 切った（または、使っていない）と記録済み
   const dow = Number(Utilities.formatDate(now, HCONF.TZ, 'u')) % 7;   // 日=0 … 土=6
-  if (!H.wk && (dow === 0 || dow === 6)) return;       // 土日は、お休み
+  if (H.no && H.no.indexOf(today) >= 0) return;        // カレンダーで「出さない」にした日
+  const forced = !!(H.yes && H.yes.indexOf(today) >= 0);   // カレンダーで「出す」にした日（土日でも）
+  if (!forced && !H.wk && (dow === 0 || dow === 6)) return;   // 土日は、お休み
   const at = /^\d{1,2}:\d{2}$/.test(H.at || '') ? H.at : HCONF.AT_DEFAULT;
   const atMin = toMin_(at), nowMin = toMin_(hm);
   if (nowMin < atMin) return;

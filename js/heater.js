@@ -22,15 +22,15 @@
   let dlg = null, mode = "", beep = null, baseTitle = "", testing = false;
 
   /* ---------- 条件 ---------- */
-  function dueNow(h) {
+  /* 今日、確認する日で、まだ「切った」の記録がなく、時刻も過ぎているか（土日と、カレンダーで「出さない」にした日は、出さない） */
+  function shouldShow(h) {
     if (!h || !h.on) return false;
-    const t = today(), d = new Date(), w = d.getDay();
-    if (h.from && t < h.from) return false;
+    const t = today(), d = new Date();
+    if (!A.kintai.heat.isOnDay(t)) return false;
     if (h.done[t]) return false;
-    if (!h.wk && (w === 0 || w === 6)) return false;
-    if (d.getHours() * 60 + d.getMinutes() < toMin(h.at)) return false;
-    return snz().until <= Date.now();
+    return d.getHours() * 60 + d.getMinutes() >= toMin(h.at);
   }
+  const dueNow = h => shouldShow(h) && snz().until <= Date.now();
   const winter = d => { const [y, m] = d.split("-").map(Number); return m >= 7 ? y : y - 1; };   /* 冬の年（2026年11月〜2027年3月 → 2026） */
   function askStart(h) {
     if (h.on || h.askS === today() || h.skip === winter(today())) return false;
@@ -123,12 +123,23 @@
   }
 
   /* ---------- 見張り ---------- */
-  function tick() {
-    const h = H(); if (!h) return;
+  /* ほかの端末で「切った」を押していないか、確かめてから出す／閉じる（15秒に1回まで） */
+  let lastSync = 0, syncing = false;
+  async function maybeSync() {
+    if (syncing || Date.now() - lastSync < 15000) return;
+    syncing = true; try { await A.kintai.heat.sync(); } finally { lastSync = Date.now(); syncing = false; }
+  }
+  async function tick() {
+    let h = H(); if (!h) return;
     const t = today();
-    if (mode === "heat") { if (!testing && (h.done[t] || !h.on)) close(); return; }
+    if (mode === "heat") {
+      if (testing) return;
+      await maybeSync(); h = H();
+      if (!h || !shouldShow(h)) close();   /* ほかの端末で切った・出さない日にした、など */
+      return;
+    }
     if (testing || mode) return;
-    if (dueNow(h)) { showHeat(); return; }
+    if (dueNow(h)) { await maybeSync(); h = H(); if (h && dueNow(h) && !mode) showHeat(); return; }
     if (document.querySelector("dialog[open]")) return;   /* ほかの画面を開いているときは、そちらを先に */
     if (askStart(h)) showStart(); else if (askEnd(h)) showEnd();
   }
