@@ -247,7 +247,7 @@
     if (!H.on) b = '<div class="kbig" style="font-size:20px">お休み中</div><div class="note">冬になったら、始めてください（11月20日ごろに、聞きます）</div><button class="btn on" data-kact="heat-on">今日から始める</button>';
     else if (!heatOn(H, n)) b = '<div class="kbig" style="font-size:20px">今日は確認しない日</div><div class="note">土日、または、カレンダーで「出さない」にした日です</div><button class="btn" data-ktab="set">設定</button>';
     else b = '<div class="kbig ' + (dn ? "ok" : "bad") + '" style="font-size:20px">' + (dn ? (dn === "使わず" ? "今日は使っていない" : "✓ " + esc(dn) + " に切った") : "まだ確認されていません") + '</div><div class="note">' + esc(H.at) + "から、画面で確認します（" + md(H.from || n) + "から）</div>" +
-      (dn ? "" : '<button class="btn on" data-kact="heat-done">いま切った（記録する）</button> ') + '<button class="btn" data-ktab="set">設定</button>';
+      (dn ? '<button class="btn" data-kact="heat-undo" title="まちがえて「切った」にしたとき。もう一度、確認の画面を出します">まちがえた（記録を取り消す）</button> ' : '<button class="btn on" data-kact="heat-done">いま切った（記録する）</button> ') + '<button class="btn" data-ktab="set">設定</button>';
     return '<div class="kcard"><h3>🔥 ヒーターの確認</h3>' + b + "</div>";
   }
   const md = d => { const [, m, dd] = P(d); return m + "/" + dd; };
@@ -317,7 +317,7 @@
       '<p class="note" style="margin-top:0">冬の間、帰る前にヒーターを切ったか確認します。時刻になると、画面いっぱいに出て、「切った」を押すまで操作できません。「あとで」は、20分後・20分後・そのあとは5分ごとに出ます。押した時刻は、勤怠カレンダーに記録されます。</p>' +
       '<p><b>いまの状態：' + (H.on ? "確認中（" + md(H.from || now()) + "から" + (H.to ? "、" + md(H.to) + "まで" : "") + "）" : "お休み中") + "</b>　" + (H.on ? '<button class="btn" data-kact="heat-off">今日で終わりにする</button>' : '<button class="btn on" data-kact="heat-on">今日から始める</button>') + "</p>" +
       '<div class="ksetg"><label>確認を始める時刻<input type="time" data-kheat="at" value="' + esc(H.at.replace(/^(\d):/, "0$1:")) + '"></label><label class="kck"><input type="checkbox" data-kheat="wk"' + (H.wk ? " checked" : "") + "> 土日も確認する（ふだんは、土日は出しません）</label></div>" + heatCalH(H) +
-      '<p><button class="btn" data-kact="heat-test">確認画面を試しに出す</button> <button class="btn" data-kact="heat-notify">この端末の通知を許可する</button></p>' +
+      '<p>' + (H.on && H.done[now()] ? '<button class="btn" data-kact="heat-undo">まちがえた：今日の記録（' + esc(H.done[now()]) + '）を取り消す</button> ' : "") + '<button class="btn" data-kact="heat-test">確認画面を試しに出す</button> <button class="btn" data-kact="heat-notify">この端末の通知を許可する</button></p>' +
       '<p class="note">11月20日ごろに「始めますか？」、3月10日ごろに「終わりにしますか？」と聞きます。スマホへのメール通知は、tools/heater.gs（手順つき）です。</p></div></section>';
     h += '<section class="panel p-kin"><header class="panel-h"><h2>今の「勤怠管理」アプリから引き継ぐ</h2></header><div class="panel-b"><p class="note" style="margin-top:0">今のアプリの「バックアップ書き出し」で出るファイルを開き、中の文章をすべてコピーして、下に貼ってください。（行事予定だけの文章でも読み込めます。）</p><textarea id="k_imp" rows="4" placeholder="ここに貼り付け"></textarea><div class="btns" style="margin-top:6px"><button class="btn" data-kact="import">貼った内容で読み込む</button></div>' + (ui.msg ? '<p class="note">' + esc(ui.msg) + "</p>" : "") + "</div></section>";
     h += '<section class="panel p-kin"><header class="panel-h"><h2>バックアップ</h2></header><div class="panel-b"><button class="btn" data-kact="export">ファイルに書き出す</button></div></section>';
@@ -394,6 +394,7 @@
         days.forEach(d => { const base = heatBase(H, d); if (v === "no" && base) H.no.push(d); else if (v === "yes" && !base) H.yes.push(d); });
         H.no.sort(); H.yes.sort(); c.a = c.b = ""; save(); A.render(); return;
       }
+      case "heat-undo": if (A.heater) A.heater.undoToday(); return;
       case "heat-done": { S0.heat.done[now()] = hhmm(); save(); A.render(); return; }
       case "heat-test": if (A.heater) A.heater.test(); return;
       case "heat-notify": if (A.heater) A.heater.notify(); return;

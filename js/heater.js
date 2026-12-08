@@ -85,7 +85,7 @@
     if (a === "ok") {
       if (testing) { testing = false; close(); toast("試しの表示を閉じました（記録はしていません）"); return; }
       if (!dlg.querySelector("#hv_chk").checked) return;
-      const t0 = hhmm(); close(); setSnz({ d: t, n: 0, until: 0 }); upd(h => { h.done[t] = t0; }); toast("🔥 " + t0 + " に切ったことを記録しました"); return;
+      const t0 = hhmm(); close(); setSnz({ d: t, n: 0, until: 0 }); upd(h => { h.done[t] = t0; }); toast("🔥 " + t0 + " に切ったことを記録しました", undoToday); return;
     }
     if (a === "snooze") {
       if (testing) { close(); testing = false; return; }
@@ -94,7 +94,7 @@
     if (a === "unused") {
       if (testing) { close(); testing = false; return; }
       if (!root.confirm("今日は、ヒーターを使っていませんか？\n（今日の確認を終わりにします）")) return;
-      close(); upd(h => { h.done[t] = "使わず"; }); return;
+      close(); upd(h => { h.done[t] = "使わず"; }); toast("今日は、使っていないことにしました", undoToday); return;
     }
     if (a === "start") { close(); upd(h => { h.on = true; h.from = t; h.to = ""; h.skip = 0; }); toast("今日から、ヒーターの確認を始めます"); return; }
     if (a === "later-s") { close(); upd(h => { h.askS = t; }); return; }
@@ -102,10 +102,22 @@
     if (a === "end") { close(); upd(h => { h.on = false; h.to = t; }); toast("ヒーターの確認を、終わりにしました"); return; }
     if (a === "later-e") { close(); upd(h => { h.askE = t; }); return; }
   }
-  function toast(m) {
+  function toast(m, undo) {
     let e = document.getElementById("hvtoast");
     if (!e) { e = document.createElement("div"); e.id = "hvtoast"; e.setAttribute("role", "status"); document.body.appendChild(e); }
-    e.textContent = m; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 4500);
+    e.textContent = m;
+    if (undo) {   /* まちがえて押したときのために、しばらくの間、「元に戻す」を出す */
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "元に戻す（もう一度、確認を出す）";
+      b.onclick = () => { e.classList.remove("on", "undo"); undo(); }; e.appendChild(b); e.classList.add("undo");
+    } else e.classList.remove("undo");
+    e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on", "undo"), undo ? 15000 : 4500);
+  }
+  /* 今日の記録（切った／使っていない）を取り消して、もう一度、確認を出す */
+  function undoToday() {
+    const t = today(); setSnz({ d: t, n: 0, until: 0 });
+    upd(h => { delete h.done[t]; });
+    toast("今日の記録を取り消しました。もう一度、確認します");
+    setTimeout(tick, 600);
   }
 
   /* ---------- 音・通知 ---------- */
@@ -147,6 +159,7 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   setTimeout(tick, 3000);
   A.heater = {
+    undoToday,
     test() { testing = true; setSnz({ d: today(), n: 0, until: 0 }); showHeat(); },
     notify() {
       if (!root.Notification) { toast("このブラウザは、通知に対応していません"); return; }
