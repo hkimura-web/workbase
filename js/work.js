@@ -104,6 +104,9 @@
     s.bell = bellMig(s.bell);
     s.roles = s.roles || ["担", "教", "部", "全"]; if (!s.fx3) { if (!s.roles.includes("全")) s.roles.push("全"); s.fx3 = 1; } if (!s.fx5) { if (!s.roles.includes("授")) s.roles.push("授"); s.tasks.forEach(t => { if (/^[123]学期の授業計画を作る/.test(t.t)) t.r = "授"; }); s.fx5 = 1; } /* 「授業」の区分を足し、授業計画の仕事をそこへ（1回だけ） */ /* 「教員共通」の区分を足す（1回だけ） */ s.g = s.g || "3";
     if (!s.y || s.y < FY) s.y = FY; /* 年度が変わると自動で新しい年度になる（完了チェックは年度ごとに別なので、未完了に戻る） */
+    s.gk = s.gk && typeof s.gk === "object" && !Array.isArray(s.gk) ? s.gk : {};
+    if (!s.gkseed && root.GK_SEED) { Object.keys(root.GK_SEED).forEach(k => { if (!s.gk[k]) s.gk[k] = JSON.parse(JSON.stringify(root.GK_SEED[k])); }); s.gkseed = 1; } /* 月間予定：はじめの月（12月）を、1回だけ入れる */
+    s.tasks.forEach(t => { if (t.ddy && t.ddy !== s.y) { t.dd = t.dd0 || 0; if (t.m0) t.m = t.m0; delete t.ddy; delete t.dd0; delete t.m0; } }); /* 月間予定で今年だけ付けた日付は、翌年度にもとへ戻す */
     return s;
   }
   const fresh = () => mig({ v: 3, y: FY, g: "3", roles: ["担", "教", "部", "全", "授"], docs: JSON.parse(JSON.stringify(DOCS)), d: {}, cd: {}, tasks: SEED.map(mkT), fav: [], mine: [], sn: SEED.length });
@@ -211,7 +214,7 @@
   document.addEventListener("pointercancel", endDrag);
 
   /* ---------- 計算 ---------- */
-  const vis = t => W.S.roles.includes(t.r) && (!t.tg || t.tg.includes(W.S.g));
+  const vis = t => (!t.oy || t.oy === W.S.y) && W.S.roles.includes(t.r) && (!t.tg || t.tg.includes(W.S.g));   /* oy＝その年度だけの仕事（月間予定から入れたもの） */
   const key = (t, m) => W.S.y + ":" + t.id + (t.rep ? ":" + m : "");
   const ck = (t, i) => W.S.y + ":" + t.id + ":c" + i;
   const isD = (t, m) => !!W.S.d[key(t, m)];
@@ -477,7 +480,7 @@
   };
   A.work.view = function () {
     if (!W.ready) return '<p class="note">読み込んでいます…</p>';
-    return { home: viewHome, year: viewYear, links: viewLinks, shiryo: () => (A.shiryo ? A.shiryo.view() : ""), docs: viewDocs, repeat: () => (A.yearly ? A.yearly.view() : ""), ai: () => (A.ai ? A.ai.view() : ""), cal: viewCal, set: viewSet }[ui.tab]();
+    return { home: viewHome, year: viewYear, links: viewLinks, shiryo: () => (A.shiryo ? A.shiryo.view() : ""), docs: viewDocs, repeat: () => (A.yearly ? A.yearly.view() : ""), ai: () => (A.ai ? A.ai.view() : ""), gk: () => (A.gekkan ? A.gekkan.view() : ""), cal: viewCal, set: viewSet }[ui.tab]();
   };
   A.work.sub = () => W.ready ? "校務 ・ " + W.S.y + "年度" : "校務";
   A.work.statusText = () => W.st;

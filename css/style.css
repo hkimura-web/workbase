@@ -1536,3 +1536,15 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 .hcb{margin-top:8px;padding:8px 10px;border:1px solid #bcd0ee;border-radius:10px;background:#eef6ff;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #hvtoast.undo{pointer-events:auto;display:flex;gap:12px;align-items:center}
 #hvtoast button{font:inherit;font-size:13px;padding:4px 12px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
+/* 月間予定 */
+.gkcard{margin-bottom:12px}
+.gkh{margin:14px 0 4px;font-size:.95em;color:var(--muted,#667)}
+.gkr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,#e3e6ec);flex-wrap:wrap}
+.gkr.past{opacity:.55}
+.gkd{flex:0 0 5.5em;font-weight:700;white-space:nowrap}
+.gkb{flex:1 1 14em;min-width:0}
+.gkc{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;font-size:.9em}
+.gkc label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.gkok{color:#2e7d4f;font-weight:600}
+.gkinfo{margin:4px 0 0;padding-left:1.2em}
+.gktabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}

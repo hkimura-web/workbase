@@ -184,6 +184,17 @@
     return [...ds].filter(d => d >= from && d <= to).sort();
   };
   J.evExtra = kinEv;
+  /* 月間予定の取り込み用: 行事予定に、その日の予定を書き足す（同じ言葉があれば詳しい書き方に置きかえる） */
+  A.kintai.hasEv = (d, text) => { const e = Q.ready && Q.S.ev.find(x => x.date === d); return !!(e && e.text && e.text.indexOf(text) >= 0); };
+  A.kintai.addEv = (d, key, text, cat) => {
+    if (!Q.ready || Q.conflict || !Q.canSave || Q.ask || Q.needCreate) return false;
+    let e = Q.S.ev.find(x => x.date === d);
+    if (!e) { e = { id: uid(), date: d, text: (A.st && A.st.events && A.st.events[d]) || "", cat: "", hol: "" }; Q.S.ev.push(e); }
+    const tx = e.text || "";
+    if (tx.indexOf(text) >= 0) { /* もう入っている */ } else if (key && tx.indexOf(key) >= 0) e.text = tx.replace(key, text); else e.text = tx ? tx + " " + text : text;
+    if (cat && !e.cat) e.cat = cat;
+    save(); return true;
+  };
   function lessonMap() {
     const m = {}; if (!A.st) return m;
     A.st.classes.forEach(c => J.project(A.st, c).rows.forEach(r => { if (!r.off) m[r.date] = (m[r.date] || 0) + (r.hrs || 1); }));

@@ -354,6 +354,7 @@ const TIPS1 = [["第1回横浜市記録会", false, "・市陸協の高校最初
     ui.ed = null; save(); A.render();
   });
   document.addEventListener("toggle", e => { const d = e.target; if (d && d.classList && d.classList.contains("rkman")) ui.jed = d.open; }, true);
+  A.rikujo.inMonth = ym => (Q.ready ? Q.S.meets.filter(m => m.d1 && (m.d1.slice(0, 7) === ym || (m.d2 || "").slice(0, 7) === ym)).sort((a, b) => a.d1 < b.d1 ? -1 : 1).map(m => ({ d1: m.d1, d2: m.d2 || "", n: m.n })) : []);
   A.rikujo.load = load;
   load();
 })(window);
