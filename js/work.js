@@ -104,6 +104,7 @@
     s.bell = bellMig(s.bell);
     s.roles = s.roles || ["担", "教", "部", "全"]; if (!s.fx3) { if (!s.roles.includes("全")) s.roles.push("全"); s.fx3 = 1; } if (!s.fx5) { if (!s.roles.includes("授")) s.roles.push("授"); s.tasks.forEach(t => { if (/^[123]学期の授業計画を作る/.test(t.t)) t.r = "授"; }); s.fx5 = 1; } /* 「授業」の区分を足し、授業計画の仕事をそこへ（1回だけ） */ /* 「教員共通」の区分を足す（1回だけ） */ s.g = s.g || "3";
     if (!s.y || s.y < FY) s.y = FY; /* 年度が変わると自動で新しい年度になる（完了チェックは年度ごとに別なので、未完了に戻る） */
+    if (!s.hr6) { s.hr6 = 1; s.tasks.forEach(t => { if (t.t.indexOf("通知表準備") === 0) { if (t.m === 7) t.dd = 1; else if (t.m === 12) { t.m = 11; t.dd = 28; } else if (t.m === 3) { t.m = 2; t.dd = 26; } } if (t.t.indexOf("指導要録作成開始") === 0) t.dd = 5; }); } /* 通知表準備は、終業式・修了式の20日前から。指導要録作成開始は12/5（1回だけ） */
     s.gk = s.gk && typeof s.gk === "object" && !Array.isArray(s.gk) ? s.gk : {};
     if (!s.gkseed && root.GK_SEED) { Object.keys(root.GK_SEED).forEach(k => { if (!s.gk[k]) s.gk[k] = JSON.parse(JSON.stringify(root.GK_SEED[k])); }); s.gkseed = 1; } /* 月間予定：はじめの月（12月）を、1回だけ入れる */
     s.tasks.forEach(t => { if (t.ddy && t.ddy !== s.y) { t.dd = t.dd0 || 0; if (t.m0) t.m = t.m0; delete t.ddy; delete t.dd0; delete t.m0; } }); /* 月間予定で今年だけ付けた日付は、翌年度にもとへ戻す */
@@ -235,7 +236,7 @@
       const m = t.rep ? m0 : t.m;
       if (isD(t, m)) return;
       const due = dueOf(t, m);
-      if (!due || due > lim) return;
+      if (!due || due > lim || (t.rep && due > today)) return;   /* 毎月の仕事（月末）は、月末の当日から出す（2日前からは出さない） */
       out.push({ t, m, due, kind: due < today ? "late" : due === today ? "today" : "soon" });
     });
     return out.sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : 0);
@@ -304,7 +305,7 @@
     due.filter(x => x.kind === "late").forEach(x => add("late", x.t, x.m, dueTag(x)));
     for (let i = 0; i < cur; i++) { const mo = ORDER[i]; inM(mo).filter(t => !isD(t, mo)).forEach(t => add("late", t, mo, '<span class="late">' + mo + "月</span>")); }
     due.filter(x => x.kind !== "late").forEach(x => add("now", x.t, x.m, dueTag(x)));
-    inM(m).forEach(t => add("now", t, m));
+    inM(m).filter(t => !t.rep).forEach(t => add("now", t, m));   /* 毎月の仕事（月末）は、月末の当日になったら、上の期限の行に出る */
     o.m = m; o.nx = nx;
     if (nx) inM(nx).filter(t => !t.rep && !isD(t, nx)).forEach(t => add("soon", t, nx));
     return o;
