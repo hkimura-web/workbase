@@ -191,7 +191,7 @@
     let b;
     if (!ed) {
       b = '<div class="tsmv">' + md2h(d.b || "") + "</div>" + imgs(d) + (dl(d).length ? '<div class="wlnks">' + lnkH(d) + "</div>" : "") +
-        '<div class="btns" style="margin-top:8px"><button class="btn" data-ma="edit" data-k="' + esc(k) + '">編集する</button><button class="btn" data-ma="star" data-k="' + esc(k) + '">' + (d.tip ? "★ 重要から外す" : "☆ 重要にする（ホームの重要Tipsに出す）") + "</button></div>";
+        '<div class="btns" style="margin-top:8px"><button class="btn" data-ma="edit" data-k="' + esc(k) + '">編集する</button><button class="btn" data-ma="copy" data-k="' + esc(k) + '">📄 コピーして新しいメモを作る</button><button class="btn" data-ma="star" data-k="' + esc(k) + '">' + (d.tip ? "★ 重要から外す" : "☆ 重要にする（ホームの重要Tipsに出す）") + "</button></div>";
     } else {
       const ls = d.ls || [];
       const row = (tt, u, fn, fu, j, ph) => '<div class="wlrow"><input type="text" value="' + esc(tt) + '" placeholder="' + ph + '" data-mf="' + fn + '" data-k="' + esc(k) + '" data-j="' + j + '" aria-label="リンクの名前"><input type="url" value="' + esc(u) + '" placeholder="https://…" data-mf="' + fu + '" data-k="' + esc(k) + '" data-j="' + j + '" autocomplete="off" aria-label="リンクのURL">' +
@@ -207,7 +207,7 @@
         '<div class="wlset"><b class="small">資料リンク（最大20個）　リンク先のアドレス（URL）と、ボタンに出す名前を入れます。足りないときは、下の「＋ リンクを足す」を押します</b>' + row(d.ut || "", d.u || "", "ut", "u", -1, "リンク1の名前") + ls.map((x, j) => row(x.t, x.u, "lt", "lu", j, "リンク" + (j + 2) + "の名前")).join("") + (1 + ls.length < 20 ? '<button class="btn sm" data-ma="ladd" data-k="' + esc(k) + '">＋ リンクを足す</button>' : "") + "</div>" +
         '<label>本文（「# 」見出し・「- 」箇条書き・「1. 」番号・「|表|」・上のボタンで 太字・赤字・青字・下線、[名前](URL) が使えます）</label>' + A.rt.bar() + '<textarea rows="24" data-mf="b" data-k="' + esc(k) + '">' + esc(d.b || "") + "</textarea>" + imgs(d) +
         (it.sk === "work" && A.work && A.work.usedByH ? A.work.usedByH(d) : "") +
-        '<div class="btns"><button class="btn on" data-ma="done">編集を終える</button><button class="btn danger" data-ma="del" data-k="' + esc(k) + '">このメモを削除</button></div></div>';
+        '<div class="btns"><button class="btn on" data-ma="done">編集を終える</button><button class="btn" data-ma="copy" data-k="' + esc(k) + '">📄 コピーして新しいメモを作る</button><button class="btn danger" data-ma="del" data-k="' + esc(k) + '">このメモを削除</button></div></div>';
     }
     return '<details class="wdet wdoc mo-card" style="border-left-color:' + ccol(it.c) + '" data-mk="' + esc(k) + '" data-id="' + esc(d.id) + '" data-ph="d' + esc(d.id) + '"' + (ui.open[k] || ed ? " open" : "") + ">" + sum + b + "</details>";
   }
@@ -303,6 +303,13 @@
         const d = { id: "d" + (uid++), t: "新しいメモ", b: "", u: "", ut: "", ls: [], tip: false, kw: "", img: [], tag: ui.g === "_" ? "" : ui.g || "", go: "" };
         if (c !== sk(c)) d.cat = c;
         dst.docs.unshift(d); ui.open[c + ":" + d.id] = true; ui.edit = c + ":" + d.id; touch(c); A.render(); return;
+      }
+      case "copy": {   /* いまのメモを丸ごとコピーして、新しいメモにする（年度ごとに直していく用） */
+        if (!it) return;
+        const nt = root.prompt("コピーした新しいメモの名前を入れてください。\n（例：年度を入れて「…（2027年度）」）", it.d.t + "（コピー）"); if (nt === null) return;
+        const d = JSON.parse(JSON.stringify(it.d)); d.id = "d" + (uid++); d.t = nt.trim() || it.d.t + "（コピー）"; d.tip = false; delete d.nw;
+        it.s.docs.splice(it.s.docs.indexOf(it.d), 0, d);   /* もとのメモの上に並べる */
+        const nk = it.c + ":" + d.id; ui.open[nk] = true; ui.edit = nk; touch(it.c); A.render(); return;
       }
       case "edit": ui.edit = k; ui.open[k] = true; A.render(); return;
       case "done": ui.edit = null; A.render(); return;
