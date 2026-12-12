@@ -88,12 +88,12 @@
      "u": "https://docs.google.com/spreadsheets/d/1P4JGS0IExe5E0OQb790ERozRMfhTnM8y5m_X_u7eziY/edit?gid=1026432983#gid=1026432983"
     },
     {
-     "t": "GoogleDrive(S2文学)",
-     "u": "https://drive.google.com/drive/u/0/folders/1ixLgGw7XaYFT8jHUWlH0UiEXItNlkTUZ"
-    },
-    {
      "t": "GoogleDrive(S1国語)",
      "u": "https://drive.google.com/drive/u/0/folders/1zg3ohczaiR-SxIBzqM0voNf7pbhdC0HM"
+    },
+    {
+     "t": "GoogleDrive(S2文学)",
+     "u": "https://drive.google.com/drive/u/0/folders/1ixLgGw7XaYFT8jHUWlH0UiEXItNlkTUZ"
     }
    ],
    "t": "🚩2026 S1成績算出作業",
@@ -1214,6 +1214,6 @@
    "t": "主体性評価・漢字小テスト評価算出"
   }
  ],
- "upd": 1797052648750,
+ "upd": 1797052650626,
  "v": 1
 }
