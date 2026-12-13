@@ -36,7 +36,9 @@
   }
   function clampAsof() {
     const t = A.st.term, today = J.ds(new Date());
-    A.ui.asof = today < t.start ? t.start : today > t.end ? t.end : today;
+    /* 基準日は「今日」。ただし、その学期より前なら学期のはじめ、学期が終わってしばらく（60日）たった過去の学期なら学期の終わり。
+     * 学期の終わりの日付が、期末試験のはじまりなどで早めに入っていても（例：12/4）、そのあと終業式までは「今日」のまま */
+    A.ui.asof = today < t.start ? t.start : today > J.addDays(t.end, 60) ? t.end : today;
   }
   function toast(t) {
     const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d);
