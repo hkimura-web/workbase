@@ -66,8 +66,21 @@
   const hrsOf = b => (b && b.h) || 1;
 
   /* 学期内の各日について、その授業の時間割に当たる日を「コマ」にする（1日1コマ、hrs=その日の時数）。 */
+  /* 授業の変更（st.ch）：振り替える(move)／足す(add)／なくす(drop)。
+   *  ch = {id, c:クラス, k:"move"|"add"|"drop", f:{d,p}=元の授業, t:{d,p}=新しい授業, why:理由}
+   *  元の授業は「授業なし」になり、新しい授業は「クラス|日付|時限|x」という別のコマとして入る（ふだんの時間割のコマとは混ざらない） */
+  const chOf = (st, cls) => (Array.isArray(st.ch) ? st.ch.filter(x => x && x.c === cls.id) : []);
+  const wdTxt = d => { const x = pd(d); return (x.getMonth() + 1) + "/" + x.getDate() + "（" + DOW[x.getDay()] + "）"; };
+  function chText(ch) {
+    const f = ch.f ? wdTxt(ch.f.d) + ch.f.p + "限" : "", t = ch.t ? wdTxt(ch.t.d) + ch.t.p + "限" : "";
+    return ch.k === "move" ? f + " → " + t : ch.k === "add" ? t + " に授業を足す" : f + " の授業をなくす";
+  }
   function buildSlots(st, cls) {
-    const out = [];
+    const out = [], chs = chOf(st, cls);
+    const chOff = (d, p) => {
+      const c = chs.find(x => (x.k === "move" || x.k === "drop") && x.f && x.f.d === d && +x.f.p === p); if (!c) return null;
+      return { c, why: (c.k === "move" ? "振替：" + wdTxt(c.t.d) + c.t.p + "限へ" : "授業なし") + (c.why ? "（" + c.why + "）" : "") };
+    };
     for (let d = st.term.start; d <= st.term.end; d = addDays(d, 1)) {
       const w = pd(d).getDay();
       const pers = cls.tt.filter(t => t[0] === w).map(t => t[1]).sort((a, b) => a - b), hrs = pers.length;
@@ -76,9 +89,18 @@
       const multi = hrs > 1;
       (multi ? pers : [null]).forEach(p => {
         const key = cls.id + "|" + d + (multi ? "|" + p : "");
-        out.push({ key, date: d, hrs: 1, periods: multi ? [p] : pers, off: (st.off && st.off[key]) || ((st.on && st.on[key]) ? null : dayOff(st, d, (multi ? p : pers[0]), cls)) || null, ev: (st.events && st.events[d]) || (api.evExtra ? api.evExtra(d) : "") || "" });
+        const co = chOff(d, multi ? p : pers[0]);
+        const s = { key, date: d, hrs: 1, periods: multi ? [p] : pers, off: (st.off && st.off[key]) || (co && co.why) || ((st.on && st.on[key]) ? null : dayOff(st, d, (multi ? p : pers[0]), cls)) || null, ev: (st.events && st.events[d]) || (api.evExtra ? api.evExtra(d) : "") || "" };
+        if (co && !(st.off && st.off[key])) { s.chId = co.c.id; s.chk = co.c.k; }
+        out.push(s);
       });
     }
+    chs.forEach(c => {
+      if ((c.k !== "move" && c.k !== "add") || !c.t || !c.t.d || c.t.d < st.term.start || c.t.d > st.term.end) return;
+      const key = cls.id + "|" + c.t.d + "|" + c.t.p + "|x";
+      out.push({ key, date: c.t.d, hrs: 1, periods: [+c.t.p], extra: true, chId: c.id, chk: c.k, xlabel: c.k === "move" ? "振替" : "追加", why: c.why || "", off: (st.off && st.off[key]) || ((st.on && st.on[key]) ? null : dayOff(st, c.t.d, +c.t.p, cls)) || null, ev: (st.events && st.events[c.t.d]) || (api.evExtra ? api.evExtra(c.t.d) : "") || "" });
+    });
+    if (chs.length) out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ((a.periods[0] || 0) - (b.periods[0] || 0)) || (a.key < b.key ? -1 : 1));
     return out;
   }
 
@@ -155,6 +177,6 @@
   }
   const toJSON = st => JSON.stringify(stable(st), null, 1) + "\n";
 
-  const api = { dayOf, dayOff, bellFor, subjectOf, migrateUnits, migrateSlots, DOW, pad, ds, pd, md, dw, addDays, esc, clone, hrsOf, buildSlots, project, classStats, unitStats, firstPendingIndex, toJSON };
+  const api = { chText, chOf, dayOf, dayOff, bellFor, subjectOf, migrateUnits, migrateSlots, DOW, pad, ds, pd, md, dw, addDays, esc, clone, hrsOf, buildSlots, project, classStats, unitStats, firstPendingIndex, toJSON };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.JD = api;
 })(typeof window !== "undefined" ? window : globalThis);

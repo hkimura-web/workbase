@@ -22,7 +22,7 @@
   const needRec = r => r.date === J.ds(new Date()) && (r.kind === "plan" || r.kind === "empty") && span(r) && nowMin() >= span(r)[1];
   const timeTxt = r => { const t = span(r); return t ? hm(t[0]) + "〜" + hm(t[1]) : ""; };
   const durTxt = m => m >= 60 ? Math.floor(m / 60) + "時間" + (m % 60 ? m % 60 + "分" : "") : m + "分";
-  const perTxt = r => { const ps = (r.periods || []).filter(Boolean); return ps.length ? ps.join("・") + "時間目" : ""; };
+  const perTxt = r => { const ps = (r.periods || []).filter(Boolean); return ps.length ? ps.join("・") + "時間目" + (r.xlabel ? "・" + r.xlabel : "") : ""; };
   /* 「別の内容」のコマ：他の科目に入れ替えたとき（例：現代の国語の時間に言語文化をやった）の科目・単元・内容 */
   function freeInfo(r) {
     const cid = r.key.split("|")[0], c = A.st.classes.find(x => x.id === cid), own = c ? J.subjectOf(c) : "";
@@ -100,7 +100,7 @@
     const s = (r.rec && r.rec.s) || "plan", id = sid(r.key);
     const B = (v, t) => '<button class="btn' + (s === v && r.kind !== "off" ? " on" : "") + '" data-act="st" data-key="' + esc(r.key) + '" data-v="' + v + '">' + t + "</button>";
     if (r.kind === "off") {
-      return '<div class="ed"><div class="note">理由：' + esc(r.off) + '</div><div class="btns"><button class="btn" data-act="offclear" data-key="' + esc(r.key) + '">この日は授業を行う</button></div></div>';
+      return '<div class="ed"><div class="note">理由：' + esc(r.off) + '</div><div class="btns">' + (r.chId ? '<button class="btn" data-ch="del" data-id="' + esc(r.chId) + '">この変更を取り消す（授業をもとに戻す）</button>' : '<button class="btn" data-act="offclear" data-key="' + esc(r.key) + '">この日は授業を行う</button>') + "</div></div>";
     }
     let h = '<div class="ed"><div class="btns">' + B("done", "実施した") + B("part", "途中まで") + B("cancel", "休講（以降ずれる）") + B("free", "別の内容にする") +
       '<button class="btn" data-act="offset" data-key="' + esc(r.key) + '">行事で授業なし</button>' + B("plan", "予定に戻す") + "</div>" + quickRow(r, false);
@@ -510,7 +510,7 @@
     if (k === "off") {
       const closed = /休校|休講/.test(r.off);
       return '<td data-k="' + esc(r.key) + '" class="gc has off ' + sk + (closed ? " closed" : "") + '" data-act="cell" data-key="' + esc(r.key) + '" tabindex="0" role="button" title="' + esc(r.off) + '">' +
-        '<div class="gtop"><span class="per">' + perTxt(r) + '</span><span class="gk off">' + (closed ? "休校" : "授業なし") + "</span>" + (r.hrs > 1 ? '<span class="gh">' + r.hrs + "時間</span>" : "") + "</div>" +
+        '<div class="gtop"><span class="per">' + perTxt(r) + '</span><span class="gk off">' + (closed ? "休校" : r.chk === "move" ? "振替" : "授業なし") + "</span>" + (r.hrs > 1 ? '<span class="gh">' + r.hrs + "時間</span>" : "") + "</div>" +
         '<div class="gt">' + esc(clip(r.off, 40)) + '</div></td>';
     }
     if (A.ui.gridEdit) return gridCellEdit(r, c, asof);
@@ -546,7 +546,7 @@
     let h = '<div class="gridbar">' + seg("gord", A.ui.gridOrder, [["class", "クラス順"], ["subject", "科目ごと"]]) +
       seg("gsub", A.ui.gridSubj, [["all", "すべて"], ["gen", "現代の国語"], ["lang", "言語文化"]]) +
       seg("gedit", A.ui.gridEdit ? "e" : "v", [["e", "編集"], ["v", "見るだけ"]]) +
-      '<button class="btn" data-act="gridtoday">今日の位置へ</button><button class="btn" data-act="days-open" title="短縮授業・模試・面談週間など、その日だけ時間割が変わる日を入れます">特別日課</button><button class="btn" data-sp="open" title="期末試験のあとの、平常授業の終わりと、特別時間割（自分の分）を入れます">特別時間割</button><button class="btn" data-act="newterm-open" title="学期（日付の範囲・クラス・時間割・行事）をアプリの中で作ります">＋ 新しい学期</button><button class="btn" data-act="carry-open" title="前の学期の計画・単元・教材を、この学期に写します">前の学期から引き継ぐ</button><button class="btn" data-act="url-open" title="各クラスのGoogle Classroomのリンクを設定します">Classroomリンク</button><button class="btn" data-act="flow-open" title="単元別タブで作った予定を、各クラスの計画に順に入れます">単元の予定を計画に入れる</button><span class="glegend"><span><i class="lg-gen"></i>現代の国語</span><span><i class="lg-lang"></i>言語文化</span><span><i style="background:var(--today-soft);border-color:var(--today)"></i>今日</span></span><span class="note">' + (A.ui.gridEdit ? "コマの中で単元・内容・記録を直接直せます。「詳細」で順番の入れ替えなど。" : "コマをタップすると、記録・休講・内容の書き換えができます。") + '</span></div>';
+      '<button class="btn" data-act="gridtoday">今日の位置へ</button><button class="btn" data-act="days-open" title="短縮授業・模試・面談週間など、その日だけ時間割が変わる日を入れます">特別日課</button><button class="btn" data-ch="open" title="授業を別の日時へ振り替える・足す・なくす">授業の変更</button><button class="btn" data-sp="open" title="期末試験のあとの、平常授業の終わりと、特別時間割（自分の分）を入れます">特別時間割</button><button class="btn" data-act="newterm-open" title="学期（日付の範囲・クラス・時間割・行事）をアプリの中で作ります">＋ 新しい学期</button><button class="btn" data-act="carry-open" title="前の学期の計画・単元・教材を、この学期に写します">前の学期から引き継ぐ</button><button class="btn" data-act="url-open" title="各クラスのGoogle Classroomのリンクを設定します">Classroomリンク</button><button class="btn" data-act="flow-open" title="単元別タブで作った予定を、各クラスの計画に順に入れます">単元の予定を計画に入れる</button><span class="glegend"><span><i class="lg-gen"></i>現代の国語</span><span><i class="lg-lang"></i>言語文化</span><span><i style="background:var(--today-soft);border-color:var(--today)"></i>今日</span></span><span class="note">' + (A.ui.gridEdit ? "コマの中で単元・内容・記録を直接直せます。「詳細」で順番の入れ替えなど。" : "コマをタップすると、記録・休講・内容の書き換えができます。") + '</span></div>';
     h += '<div class="gridwrap" tabindex="-1"><table class="gridt' + (A.ui.gridEdit ? " edit" : "") + '" style="--n:' + cls.length + '"><colgroup><col class="col-d"><col class="col-e">' + cls.map(() => '<col class="col-c">').join("") + "</colgroup><thead><tr>" +
       '<th class="c-date" rowspan="2">日</th><th class="c-ev" rowspan="2">行事</th>' +
       cls.map(c => '<th class="gh1 hs-' + subj(c.name) + '">' + (c.url ? '<a class="gcl" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" title="Google Classroomを新しいタブで開く">' + esc(c.short) + ' <span aria-hidden="true">↗</span></a>' : '<button class="gcl none" data-act="url-open" title="Google Classroomのリンクを設定する">' + esc(c.short) + ' <span aria-hidden="true">＋</span></button>') + "<small>" + esc(c.tt.map(t => J.DOW[t[0]] + t[1]).join("・")) + "</small></th>").join("") + "</tr><tr>" +
@@ -612,12 +612,13 @@
       (r.ev ? '<p class="note" style="margin:0 0 6px">行事：' + esc(r.ev) + "</p>" : "") +
       '<p class="cell-now">' + pillFor(r) + " <b>" + esc(rowTitle(r)) + "</b></p>";
     if (r.kind === "off") {
-      h += '<div class="note" style="margin-bottom:8px">授業なしの理由：' + esc(r.off) + '</div><div class="btns"><button class="btn" data-act="offclear" data-key="' + k + '">この日は授業を行う</button></div>';
+      h += '<div class="note" style="margin-bottom:8px">授業なしの理由：' + esc(r.off) + '</div><div class="btns">' + (r.chId ? '<button class="btn" data-ch="del" data-id="' + esc(r.chId) + '">この変更を取り消す（授業をもとに戻す）</button>' : '<button class="btn" data-act="offclear" data-key="' + k + '">この日は授業を行う</button>') + "</div>";
       return h + '<div class="dlg-btns"><button class="btn on" data-act="close-cell">閉じる</button></div>';
     }
     const B = (v, t) => '<button class="btn' + (s === v ? " on" : "") + '" data-act="st" data-key="' + k + '" data-v="' + v + '">' + t + "</button>";
     h += '<div class="csec">このコマの状態</div><div class="btns">' + B("done", "実施した") + B("part", "途中まで") + B("cancel", "休講（以降ずれる）") + B("free", "別の内容にする") +
-      '<button class="btn" data-act="offset" data-key="' + k + '">行事で授業なし</button>' + B("plan", "予定に戻す") + "</div>" + quickRow(r, false);
+      '<button class="btn" data-act="offset" data-key="' + k + '">行事で授業なし</button>' + B("plan", "予定に戻す") + "</div>" + quickRow(r, false) +
+      '<div class="btns" style="margin-top:6px"><button class="btn" data-ch="from" data-key="' + k + '" title="この授業を別の日時へ動かす／なくす">📅 この授業を動かす・なくす</button>' + (r.chId ? '<button class="btn" data-ch="del" data-id="' + esc(r.chId) + '">この' + (r.xlabel || "変更") + 'を取り消す</button>' : "") + "</div>";
     if (s === "free") h += '<p class="note" style="margin:8px 0 0">「別の内容」は、計画とは別のこと（学年集会・テスト返却など）をやった日用です。計画の授業内容として入れたいときは「予定に戻す」を押してください。</p>' +
       freeForm(r, id + "d", false);
     if (s === "cancel") h += '<p class="note" style="margin:8px 0 0">このコマは使わず、以降の計画が自動で後ろへずれました。</p>';

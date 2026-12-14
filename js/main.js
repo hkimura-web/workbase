@@ -32,6 +32,11 @@
       if (!Object.keys(st.events).length) st.events = JSON.parse(JSON.stringify(window.WB_SEED_3.events));
       if (!st.days.length) st.days = JSON.parse(JSON.stringify(window.WB_SEED_3.days));
     }
+    /* 授業の変更（振替）：1/27(水)1限のS1-6言語文化を、2/8(月)5限へ（他の先生が使うため）。はじめの1回だけ入れる */
+    if (st.term && st.term.id === "2026-3" && st.ch === undefined) {
+      const c = (st.classes || []).find(x => /S1-6/.test(x.name) && /言語/.test(x.name));
+      st.ch = c && c.tt.some(t => t[0] === 3 && +t[1] === 1) ? [{ id: "cseed1", c: c.id, k: "move", f: { d: "2027-01-27", p: 1 }, t: { d: "2027-02-08", p: 5 }, why: "他の先生が使うため" }] : [];
+    }
     return st;
   }
   function clampAsof() {
