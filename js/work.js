@@ -105,6 +105,15 @@
     s.roles = s.roles || ["担", "教", "部", "全"]; if (!s.fx3) { if (!s.roles.includes("全")) s.roles.push("全"); s.fx3 = 1; } if (!s.fx5) { if (!s.roles.includes("授")) s.roles.push("授"); s.tasks.forEach(t => { if (/^[123]学期の授業計画を作る/.test(t.t)) t.r = "授"; }); s.fx5 = 1; } /* 「授業」の区分を足し、授業計画の仕事をそこへ（1回だけ） */ /* 「教員共通」の区分を足す（1回だけ） */ s.g = s.g || "3";
     if (!s.y || s.y < FY) s.y = FY; /* 年度が変わると自動で新しい年度になる（完了チェックは年度ごとに別なので、未完了に戻る） */
     if (!s.hr6) { s.hr6 = 1; s.tasks.forEach(t => { if (t.t.indexOf("通知表準備") === 0) { if (t.m === 7) t.dd = 1; else if (t.m === 12) { t.m = 11; t.dd = 28; } else if (t.m === 3) { t.m = 2; t.dd = 26; } } if (t.t.indexOf("指導要録作成開始") === 0) t.dd = 5; }); } /* 通知表準備は、終業式・修了式の20日前から。指導要録作成開始は12/5（1回だけ） */
+    if (!s.xm1) { s.xm1 = 1; /* 2学期の通知表：クリスマス礼拝の奉仕（聖歌隊・吹奏楽など）の生徒を、通知表と指導要録に書く。目立つ注意＋完了前チェック（1回だけ入れる） */
+      const XN = "★クリスマス礼拝の奉仕（聖歌隊・吹奏楽など）をした生徒を、通知表に書く。指導要録にも書く！", XC1 = "クリスマス礼拝の奉仕（聖歌隊・吹奏楽など）の生徒を通知表に記載した", XC2 = "同じ生徒を指導要録にも記載した";
+      s.tasks.forEach(t => {
+        const T = String(t.t), two = t.m === 11 || t.m === 12;
+        if (two && T.indexOf("通知表準備") === 0) { if (String(t.n || "").indexOf("クリスマス") < 0) t.n = XN + (t.n ? "\n" + t.n : ""); t.c = Array.isArray(t.c) ? t.c : []; if (!t.c.includes(XC1)) t.c.push(XC1); if (!t.c.includes(XC2)) t.c.push(XC2); }
+        else if (t.m === 12 && T.indexOf("指導要録作成開始") === 0) { if (String(t.n || "").indexOf("クリスマス") < 0) t.n = XN + (t.n ? "\n" + t.n : ""); }
+        else if (t.m === 12 && T.indexOf("通知表プレビューチェック") === 0) { t.c = Array.isArray(t.c) ? t.c : []; if (!t.c.includes(XC1)) t.c.push(XC1); }
+      });
+    }
     s.gk = s.gk && typeof s.gk === "object" && !Array.isArray(s.gk) ? s.gk : {};
     if (!s.gkseed && root.GK_SEED) { Object.keys(root.GK_SEED).forEach(k => { if (!s.gk[k]) s.gk[k] = JSON.parse(JSON.stringify(root.GK_SEED[k])); }); s.gkseed = 1; } /* 月間予定：はじめの月（12月）を、1回だけ入れる */
     s.tasks.forEach(t => { if (t.ddy && t.ddy !== s.y) { t.dd = t.dd0 || 0; if (t.m0) t.m = t.m0; delete t.ddy; delete t.dd0; delete t.m0; } }); /* 月間予定で今年だけ付けた日付は、翌年度にもとへ戻す */
