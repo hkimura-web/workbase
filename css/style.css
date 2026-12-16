@@ -1560,3 +1560,10 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 .wlgrip:hover{background:rgba(128,128,128,.18)}
 .wlrow.wldrag{opacity:.35}
 .wlghost{position:fixed;z-index:70;margin:0;pointer-events:none;opacity:.95;background:var(--surface,#fff);box-shadow:0 6px 18px rgba(0,0,0,.28);border-radius:8px;padding:4px}
+/* メモの仕切り線（--- ／ --- 見出し） */
+.mdhr{height:3px;margin:16px 0 14px;border:0;background:linear-gradient(90deg,transparent,var(--ts,var(--line)) 12%,var(--ts,var(--line)) 88%,transparent);opacity:.6;border-radius:3px}
+.mdhr.lb{height:auto;background:none;opacity:1;display:flex;align-items:center;gap:12px;margin:18px 0 8px}
+.mdhr.lb::before,.mdhr.lb::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ts,var(--line)));opacity:.6}
+.mdhr.lb::after{background:linear-gradient(270deg,transparent,var(--ts,var(--line)))}
+.mdhr.lb span{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--ts-ink,var(--text));background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 14px;white-space:nowrap}
+.rtbar .rtsp{width:10px}

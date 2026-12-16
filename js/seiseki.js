@@ -277,7 +277,8 @@
     const L = x.split("\n"); let o = "", i = 0;
     while (i < L.length) {
       const l = L[i];
-      if (/^#\s/.test(l)) { o += "<h3>" + inl(l.slice(2)) + "</h3>"; i++; }
+      if (/^-{3,}(\s.*)?$/.test(l)) { const lb = l.replace(/^-+\s*/, "").trim(); o += lb ? '<div class="mdhr lb"><span>' + inl(lb) + "</span></div>" : '<div class="mdhr"></div>'; i++; }
+      else if (/^#\s/.test(l)) { o += "<h3>" + inl(l.slice(2)) + "</h3>"; i++; }
       else if (/^-\s/.test(l)) { o += "<ul>"; while (i < L.length && /^-\s/.test(L[i])) o += "<li>" + inl(L[i++].slice(2)) + "</li>"; o += "</ul>"; }
       else if (/^\d+\.\s/.test(l)) { o += "<ol>"; while (i < L.length && /^\d+\.\s/.test(L[i])) o += "<li>" + inl(L[i++].replace(/^\d+\.\s/, "")) + "</li>"; o += "</ol>"; }
       else if (/^\|/.test(l)) { o += "<table>"; while (i < L.length && /^\|/.test(L[i])) o += "<tr>" + L[i++].replace(/^\||\|$/g, "").split("|").map(c => "<td>" + inl(c.trim()) + "</td>").join("") + "</tr>"; o += "</table>"; }
