@@ -1548,3 +1548,10 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 .gkok{color:#2e7d4f;font-weight:600}
 .gkinfo{margin:4px 0 0;padding-left:1.2em}
 .gktabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+/* AIページ：つかんで並べ替え */
+[data-dg]{cursor:grab}
+[data-dg] input,[data-dg] select,[data-dg] textarea{cursor:auto}
+[data-dg] button{cursor:pointer}
+.aidragging{opacity:.35}
+.aighost{position:fixed;z-index:60;margin:0;pointer-events:none;opacity:.95;box-shadow:0 6px 18px rgba(0,0,0,.28);background:var(--surface,#fff);border-radius:10px;cursor:grabbing}
+.aidragnote{font-size:.85em}

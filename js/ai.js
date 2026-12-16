@@ -80,7 +80,7 @@
   function jobRow(d, j, i, byAcct) {
     if (ui.ed === j.id && ui.edIn !== "s") return '<div class="aijob editing">' + jobForm(d, j, false) + "</div>";
     const a = acctOf(d, j.a), dd = j.d ? j.d.split(":") : null;
-    return '<div class="aijob s-' + (j.st || "n") + (j.fl ? " fl" : "") + (j.pm ? " pm" : "") + '"><button class="aifl' + (j.fl ? " on" : "") + '" data-ai="flag" data-id="' + j.id + '" title="' + (j.fl ? "旗をはずす" : "いま一番これを使っている、の旗を立てる") + '" aria-label="メインの旗">⚑</button><span class="aie">' + esc(j.e) + '</span><div class="aijt"><b class="aitt" data-ai="ed" data-id="' + j.id + '" role="button" tabindex="0" title="押すと編集できます">' + esc(j.t) + "</b> " + stChip(j.st) + (j.n ? '<span class="ainote">' + esc(j.n) + "</span>" : "") +
+    return '<div class="aijob s-' + (j.st || "n") + (j.fl ? " fl" : "") + (j.pm ? " pm" : "") + '" data-dg="job" data-dgid="' + j.id + '"><button class="aifl' + (j.fl ? " on" : "") + '" data-ai="flag" data-id="' + j.id + '" title="' + (j.fl ? "旗をはずす" : "いま一番これを使っている、の旗を立てる") + '" aria-label="メインの旗">⚑</button><span class="aie">' + esc(j.e) + '</span><div class="aijt"><b class="aitt" data-ai="ed" data-id="' + j.id + '" role="button" tabindex="0" title="押すと編集できます">' + esc(j.t) + "</b> " + stChip(j.st) + (j.n ? '<span class="ainote">' + esc(j.n) + "</span>" : "") +
       (j.pr && prOf(d, j.pr) ? ' <button class="btn sm" data-ai="pr-go" data-id="' + j.pr + '">📄 プロンプト</button><button class="btn sm" data-ai="pr-copy" data-id="' + j.pr + '">コピー</button>' : "") + (dd ? ' <button class="btn sm" data-ai="doc" data-s="' + esc(dd[0]) + '" data-id="' + esc(dd.slice(1).join(":")) + '">📄 プロンプト</button>' : "") +
       (byAcct ? "" : ' <span class="aiwho' + (a && !avail(a) ? " wait" : "") + '">' + (a ? chipS(a) : "") + "</span>") + pmBtn(j) + "</div>" +
       '<span class="aimv">' + (byAcct ? '<button class="btn sm" data-ai="up" data-id="' + j.id + '" aria-label="上へ">▲</button><button class="btn sm" data-ai="dn" data-id="' + j.id + '" aria-label="下へ">▼</button>' : "") + '<button class="btn sm" data-ai="ed" data-id="' + j.id + '" aria-label="編集">編集</button></span></div>';
@@ -105,7 +105,7 @@
     if ((ui.q || ui.f) && !shown.length) return "";
     const act = jobs.filter(j => j.st === "making").length;
     const col = !!ui.cl[a.id] && ui.ea !== a.id && ui.sa !== a.id;
-    let h = '<div class="aicard' + (ok ? "" : " wait") + (col ? " col" : "") + '" data-aid="' + a.id + '"><div class="aich' + (ui.ea === a.id || ui.sa === a.id ? "" : " aitog") + '"' + (ui.ea === a.id || ui.sa === a.id ? "" : ' data-ai="cl" data-id="' + a.id + '" role="button" tabindex="0" aria-expanded="' + !col + '"') + ">";
+    let h = '<div class="aicard' + (ok ? "" : " wait") + (col ? " col" : "") + '" data-aid="' + a.id + '" data-dg="acct" data-dgid="' + a.id + '"><div class="aich' + (ui.ea === a.id || ui.sa === a.id ? "" : " aitog") + '"' + (ui.ea === a.id || ui.sa === a.id ? "" : ' data-ai="cl" data-id="' + a.id + '" role="button" tabindex="0" aria-expanded="' + !col + '"') + ">";
     if (ui.sa === a.id) {
       const dv = new Date(ok ? now() + (a.h || 5) * 3600000 : a.lim);
       h += '<b class="ain">' + esc(a.n) + '</b><label class="small">次に使える時刻<input type="time" id="ai_stt" value="' + String(dv.getHours()).padStart(2, "0") + ":" + String(dv.getMinutes()).padStart(2, "0") + '"></label><label class="small">内容・用途<input type="text" id="ai_sn" value="' + esc(a.sn || (d.jobs.find(j => j.a === a.id && j.st === "making") || {}).t || "") + '" placeholder="例：定期試験の問題作成" style="width:220px"></label><button class="btn" data-ai="stop-ok" data-id="' + a.id + '">この時刻に決定</button><button class="btn" data-ai="stop-no">✕ 閉じる</button><span class="note">いまより前の時刻は、明日の時刻になります</span>';
@@ -173,7 +173,7 @@
     const keys = d.cats.map(c => c.e), g = {}; l.forEach(j => { const k = keys.includes(j.e) ? j.e : "_"; (g[k] = g[k] || []).push(j); });
     return keys.concat(["_"]).filter(k => g[k]).map(k => { const id = "j:" + k, col = !!ui.cl[id];
       return '<div class="aicard' + (col ? " col" : "") + '"><div class="aich aitog" data-ai="cl" data-id="' + esc(id) + '" role="button" tabindex="0" aria-expanded="' + !col + '"><span class="aichev">' + (col ? "▸" : "▾") + '</span><span class="aie">' + (k === "_" ? "・" : esc(k)) + '</span><b class="ain">' + esc(k === "_" ? "その他" : catN(d, k)) + '</b><span class="note">' + g[k].length + "件</span></div>" +
-        (col ? "" : rows(d, g[k].slice().sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)))) + "</div>"; }).join("");
+        (col ? "" : rows(d, d.jom ? g[k].slice() : g[k].slice().sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)))) + "</div>"; }).join("");
   }
   /* 状態ごと（使用中を一番上に） */
   const STO = ["using", "making", "done", "unused", ""];
@@ -183,7 +183,7 @@
     return STO.filter(k => l.some(j => (j.st || "") === k)).map(k => {
       const id = "s:" + (k || "none"), col = !!ui.cl[id], g = l.filter(j => (j.st || "") === k);
       return '<div class="aicard aistg s-' + (k || "n") + (col ? " col" : "") + '"><div class="aich aitog" data-ai="cl" data-id="' + id + '" role="button" tabindex="0" aria-expanded="' + !col + '"><span class="aichev">' + (col ? "▸" : "▾") + "</span>" + (k ? stChip(k) : '<b class="ain">状態なし</b>') + '<span class="note">' + g.length + "件</span></div>" +
-        (col ? "" : rows(d, g.slice().sort((a, b) => (b.fl ? 1 : 0) - (a.fl ? 1 : 0) || ci(a.e) - ci(b.e) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)))) + "</div>";
+        (col ? "" : rows(d, d.jom ? g.slice() : g.slice().sort((a, b) => (b.fl ? 1 : 0) - (a.fl ? 1 : 0) || ci(a.e) - ci(b.e) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)))) + "</div>";
     }).join("");
   }
   const EMOJIS = ["🔴", "🟠", "🟡", "🟢", "🔵", "🟣", "⚫", "⚪", "🟥", "🟧", "🟨", "🟩", "🟦", "🟪", "⬛", "⬜", "✏️", "📍", "✂️", "📱", "💛", "🐽", "📝", "📚", "💻", "📊", "🎓", "🏃", "📌", "⭐", "🔥", "💡", "📧", "🗂️", "🏫", "👥", "📅", "🔍", "🎯", "🧪"];
@@ -210,7 +210,7 @@
       '<p class="note" style="margin:0 0 8px">作業を分けるグループを、「マーク」と「名前」のセットで決めます。マークを押すと選べます。名前の欄に、そのまま書いて直せます。</p>' +
       '<div class="aicl"><div class="aicr aich2"><span class="aice">マーク</span><span class="aicn">名前（ここを書き換え）</span><span class="aicnt2">作業数</span><span class="aimv">並び順・削除</span></div>';
     d.cats.forEach((c, i) => {
-      h += '<div class="aicr"><button type="button" class="aice aipick" data-ai="cat-pk" data-i="' + i + '" title="押してマークを選ぶ">' + esc(c.e) + '</button><input type="text" class="aicn" data-aicn="' + i + '" value="' + esc(c.n) + '" aria-label="名前"><span class="aicnt2">' + d.jobs.filter(j => j.e === c.e).length + '件</span><span class="aimv"><button class="btn sm" data-ai="cat-up" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + ' aria-label="上へ">▲</button><button class="btn sm" data-ai="cat-dn" data-i="' + i + '"' + (i >= n - 1 ? " disabled" : "") + ' aria-label="下へ">▼</button><button class="btn sm danger" data-ai="cat-del" data-i="' + i + '">削除</button></span></div>';
+      h += '<div class="aicr" data-dg="cat" data-dgid="' + esc(c.e) + '"><button type="button" class="aice aipick" data-ai="cat-pk" data-i="' + i + '" title="押してマークを選ぶ">' + esc(c.e) + '</button><input type="text" class="aicn" data-aicn="' + i + '" value="' + esc(c.n) + '" aria-label="名前"><span class="aicnt2">' + d.jobs.filter(j => j.e === c.e).length + '件</span><span class="aimv"><button class="btn sm" data-ai="cat-up" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + ' aria-label="上へ">▲</button><button class="btn sm" data-ai="cat-dn" data-i="' + i + '"' + (i >= n - 1 ? " disabled" : "") + ' aria-label="下へ">▼</button><button class="btn sm danger" data-ai="cat-del" data-i="' + i + '">削除</button></span></div>';
       if (ui.cp === String(i)) h += palette(i);
     });
     h += '<div class="aicr aicadd"><button type="button" class="aice aipick" data-ai="cat-pk" data-i="new" title="押してマークを選ぶ">' + esc(ui.ne || "＋") + '</button><input type="text" class="aicn" id="ai_nn2" value="' + esc(ui.nn || "") + '" placeholder="新しい種類の名前（例：クラス関係）"><button class="btn" data-ai="cat-add">＋ 種類を追加</button></div>';
@@ -245,7 +245,7 @@
     const card = p => {
       if (ui.pe === p.id) return '<div class="aicard aipc" data-pid="' + p.id + '">' + prForm(d, p, false) + "</div>";
       const used = d.jobs.filter(j => j.pr === p.id).length, open = !!(ui.po && ui.po[p.id]);
-      return '<div class="aicard aipc' + (open ? "" : " col") + (ui.pj === p.id ? " flash" : "") + '" data-pid="' + p.id + '"><div class="aich aitog" data-ai="pr-tog" data-id="' + p.id + '" role="button" tabindex="0" aria-expanded="' + open + '"><span class="aichev">' + (open ? "▾" : "▸") + '</span><span class="aie">' + esc(p.e) + '</span><b class="ain">' + esc(p.t || "（無題）") + "</b>" + (used ? '<span class="aicnt">使っている作業 ' + used + "件</span>" : "") + '<span class="note">' + (p.u ? "更新 " + dstr(p.u) : "") + '</span><span class="aisp"></span><button class="btn sm" data-ai="pr-copy" data-id="' + p.id + '">コピー</button><button class="btn sm" data-ai="pr-ed" data-id="' + p.id + '">編集</button></div>' +
+      return '<div class="aicard aipc' + (open ? "" : " col") + (ui.pj === p.id ? " flash" : "") + '" data-pid="' + p.id + '" data-dg="pr" data-dgid="' + p.id + '"><div class="aich aitog" data-ai="pr-tog" data-id="' + p.id + '" role="button" tabindex="0" aria-expanded="' + open + '"><span class="aichev">' + (open ? "▾" : "▸") + '</span><span class="aie">' + esc(p.e) + '</span><b class="ain">' + esc(p.t || "（無題）") + "</b>" + (used ? '<span class="aicnt">使っている作業 ' + used + "件</span>" : "") + '<span class="note">' + (p.u ? "更新 " + dstr(p.u) : "") + '</span><span class="aisp"></span><button class="btn sm" data-ai="pr-copy" data-id="' + p.id + '">コピー</button><button class="btn sm" data-ai="pr-ed" data-id="' + p.id + '">編集</button></div>' +
         (open ? (p.m ? '<div class="aipm-v">' + esc(p.m) + "</div>" : "") + '<pre class="aipre open">' + esc(p.b) + "</pre>" : "") + "</div>";
     };
     /* 作業の種類ごと（種類の設定の順）に分けて、種類ごとに閉じられる */
@@ -254,7 +254,7 @@
     return h + keys.concat(["_"]).filter(k => g[k]).map(k => {
       const id = "pg:" + k, col = !!ui.cl[id] && !g[k].some(p => ui.pe === p.id);
       return '<div class="aicard aigrp' + (col ? " col" : "") + '"><div class="aich aitog" data-ai="cl" data-id="' + esc(id) + '" role="button" tabindex="0" aria-expanded="' + !col + '"><span class="aichev">' + (col ? "▸" : "▾") + '</span><span class="aie">' + (k === "_" ? "・" : esc(k)) + '</span><b class="ain">' + esc(k === "_" ? "その他" : catN(d, k)) + '</b><span class="note">' + g[k].length + "件</span></div>" +
-        (col ? "" : '<div class="aigb">' + g[k].slice().sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)).map(card).join("") + "</div>") + "</div>";
+        (col ? "" : '<div class="aigb">' + (d.prm ? g[k].slice() : g[k].slice().sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0))).map(card).join("") + "</div>") + "</div>";
     }).join("");
   }
   const bodyOf = d => (ui.v === "acct" ? viewAcct(d) : ui.v === "job" ? viewJob(d) : ui.v === "st" ? viewSt(d) : viewPr(d));
@@ -286,6 +286,55 @@
   A.ai.counts = () => { const d = D(); return d ? { making: d.jobs.filter(j => j.st === "making").length, ok: d.accts.filter(avail).length, all: d.accts.length } : null; };
 
   const val = id => { const e = document.getElementById(id); return e ? e.value : ""; };
+  /* ---------- つかんで並べ替え（アカウント・作業・作業の種類・プロンプト）。パソコンもスマホも ---------- */
+  let dg = null, dgEnd = 0;
+  const DGSEL = "button,input,select,textarea,a,label,pre,.aiform,.aipal";
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const t = e.target; if (!t.closest || t.closest(DGSEL)) return;
+    const w = t.closest("[data-dg]"); if (!w || w.closest(".aigp") || w.classList.contains("editing")) return;
+    dg = { w, k: w.dataset.dg, x: e.clientX, y: e.clientY, on: false, pid: e.pointerId };
+  });
+  document.addEventListener("pointermove", e => {
+    if (!dg || e.pointerId !== dg.pid) return;
+    if (!dg.on) {
+      if (Math.hypot(e.clientX - dg.x, e.clientY - dg.y) < 6) return;
+      dg.on = true; dg.w.classList.add("aidragging");
+      const r = dg.w.getBoundingClientRect(); dg.dx = e.clientX - r.left; dg.dy = e.clientY - r.top;
+      dg.g = dg.w.cloneNode(true); dg.g.classList.add("aighost"); dg.g.removeAttribute("data-dg"); dg.g.style.width = r.width + "px"; document.body.appendChild(dg.g);
+      try { dg.w.setPointerCapture(e.pointerId); } catch (x) { /* なくても動く */ }
+    }
+    e.preventDefault();
+    dg.g.style.left = e.clientX - dg.dx + "px"; dg.g.style.top = e.clientY - dg.dy + "px";
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    let t = el && el.closest && el.closest('[data-dg="' + dg.k + '"]');
+    while (t && t.parentNode !== dg.w.parentNode) t = t.parentNode && t.parentNode.closest ? t.parentNode.closest('[data-dg="' + dg.k + '"]') : null;
+    if (t && t !== dg.w) { const r = t.getBoundingClientRect(); t.parentNode.insertBefore(dg.w, e.clientY > r.top + r.height / 2 ? t.nextSibling : t); }
+    const m = 60; if (e.clientY < m) window.scrollBy(0, -12); else if (e.clientY > window.innerHeight - m) window.scrollBy(0, 12);
+  }, { passive: false });
+  function dgSlot(arr, ids, key) {
+    const idx = [], m = {}; arr.forEach((x, i) => { if (ids.includes(x[key])) { idx.push(i); m[x[key]] = x; } });
+    if (idx.length !== ids.length) return false;
+    ids.forEach((id, k) => { arr[idx[k]] = m[id]; }); return true;
+  }
+  function dgDone(e) {
+    if (!dg || (e && e.pointerId !== dg.pid)) return;
+    const x = dg; dg = null; if (!x.on) return;
+    dgEnd = Date.now(); x.g.remove(); x.w.classList.remove("aidragging");
+    const ids = [...x.w.parentNode.children].filter(c => c.dataset && c.dataset.dg === x.k).map(c => c.dataset.dgid), d = D();
+    if (d) {
+      if (x.k === "job") { if (dgSlot(d.jobs, ids, "id")) d.jom = 1; }
+      else if (x.k === "acct") dgSlot(d.accts, ids, "id");
+      else if (x.k === "pr") { if (dgSlot(d.prompts || [], ids, "id")) d.prm = 1; }
+      else if (x.k === "cat") dgSlot(d.cats, ids, "e");
+      M().save();
+    }
+    A.render();
+  }
+  document.addEventListener("pointerup", dgDone);
+  document.addEventListener("pointercancel", dgDone);
+  document.addEventListener("click", e => { if (Date.now() - dgEnd < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-ai]"); if (!b) return;
     const d = D(); if (!d) return; const a = b.dataset.ai, id = b.dataset.id, jobAt = () => d.jobs.findIndex(j => j.id === id);
