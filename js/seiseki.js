@@ -323,7 +323,7 @@
     let b;
     if (!ed) b = '<div class="tsmv">' + md2h(d.b) + "</div>" + (A.work && A.work.imgsH ? A.work.imgsH(d) : "") + (dl(d).length ? '<div class="wlnks">' + lnkH(d) + "</div>" : "") + '<div class="btns" style="margin-top:8px"><button class="btn" data-sact="doc-edit" data-id="' + d.id + '">編集する</button><button class="btn" data-sact="doc-star" data-i="' + i + '">' + (d.tip ? "★ 重要から外す" : "☆ 重要にする（ホームに出す）") + "</button></div>";
     else {
-      const row = (tt, u, fn, fu, j, ph) => '<div class="wlrow"><input type="text" value="' + esc(tt) + '" placeholder="' + ph + '" data-sf="' + fn + '" data-i="' + i + '" data-j="' + j + '" aria-label="リンクの名前"><input type="url" value="' + esc(u) + '" placeholder="https://…" data-sf="' + fu + '" data-i="' + i + '" data-j="' + j + '" autocomplete="off" aria-label="リンクのURL">' + '<span class="wlbtn"><button type="button" class="btn sm" data-sact="doc-lmv" data-i="' + i + '" data-j="' + j + '" data-d="-1" aria-label="ひとつ上へ"' + (j < 0 ? " disabled" : "") + '>↑</button><button type="button" class="btn sm" data-sact="doc-lmv" data-i="' + i + '" data-j="' + j + '" data-d="1" aria-label="ひとつ下へ"' + (j + 1 >= d.ls.length ? " disabled" : "") + '>↓</button>' + (j >= 0 ? '<button class="btn sm" data-sact="doc-ldel" data-i="' + i + '" data-j="' + j + '">消す</button>' : "<span></span>") + "</span></div>";
+      const row = (tt, u, fn, fu, j, ph) => '<div class="wlrow"><input type="text" value="' + esc(tt) + '" placeholder="' + ph + '" data-sf="' + fn + '" data-i="' + i + '" data-j="' + j + '" aria-label="リンクの名前"><input type="url" value="' + esc(u) + '" placeholder="https://…" data-sf="' + fu + '" data-i="' + i + '" data-j="' + j + '" autocomplete="off" aria-label="リンクのURL">' + '<span class="wlbtn"><span class="wlgrip" title="つかんで上下に動かす" aria-label="つかんで動かす">⠿</span><button type="button" class="btn sm" data-sact="doc-lmv" data-i="' + i + '" data-j="' + j + '" data-d="-1" aria-label="ひとつ上へ"' + (j < 0 ? " disabled" : "") + '>↑</button><button type="button" class="btn sm" data-sact="doc-lmv" data-i="' + i + '" data-j="' + j + '" data-d="1" aria-label="ひとつ下へ"' + (j + 1 >= d.ls.length ? " disabled" : "") + '>↓</button>' + (j >= 0 ? '<button class="btn sm" data-sact="doc-ldel" data-i="' + i + '" data-j="' + j + '">消す</button>' : "<span></span>") + "</span></div>";
       b = '<div class="wcard" style="border:0;padding:4px 0 8px"><label>見出し</label><input type="text" value="' + esc(d.t) + '" data-sf="doc-t" data-i="' + i + '">' +
         '<label class="tsimp">タグ： <select data-schg="doc-tag" data-i="' + i + '" style="width:auto"><option value="">なし</option>' + Q.S.tags.map(x => '<option value="' + x.id + '"' + (d.tag === x.id ? " selected" : "") + ">" + esc(x.n) + "</option>").join("") + "</select></label>" +
         '<label class="tsimp"><input type="checkbox" data-schg="doc-tip" data-i="' + i + '"' + (d.tip ? " checked" : "") + "> 重要（ホームの重要Tipsに出す）</label>" +
@@ -370,6 +370,11 @@
 
   /* ---------- 操作 ---------- */
   const V = id => $(id).value;
+  document.addEventListener("wlsort", e => {
+    const el = e.detail.el; if (!el.dataset.sf) return; const d = Q.S.docs[+el.dataset.i]; if (!d) return;
+    const all0 = [{ t: d.ut || "", u: d.u || "" }].concat(d.ls || []), n = window.wlReorder(all0, e.detail.order); if (!n) return;
+    d.ut = n[0].t; d.u = n[0].u; d.ls = n.slice(1); save(); A.render();
+  });
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-sact]"); if (!t) return;
     const a = t.dataset.sact, id = t.dataset.id, S0 = Q.S;

@@ -195,7 +195,7 @@
     } else {
       const ls = d.ls || [];
       const row = (tt, u, fn, fu, j, ph) => '<div class="wlrow"><input type="text" value="' + esc(tt) + '" placeholder="' + ph + '" data-mf="' + fn + '" data-k="' + esc(k) + '" data-j="' + j + '" aria-label="リンクの名前"><input type="url" value="' + esc(u) + '" placeholder="https://…" data-mf="' + fu + '" data-k="' + esc(k) + '" data-j="' + j + '" autocomplete="off" aria-label="リンクのURL">' +
-        '<span class="wlbtn"><button type="button" class="btn sm" data-ma="lmv" data-k="' + esc(k) + '" data-j="' + j + '" data-d="-1" aria-label="ひとつ上へ"' + (j < 0 ? " disabled" : "") + '>↑</button><button type="button" class="btn sm" data-ma="lmv" data-k="' + esc(k) + '" data-j="' + j + '" data-d="1" aria-label="ひとつ下へ"' + (j + 1 >= ls.length ? " disabled" : "") + '>↓</button>' +
+        '<span class="wlbtn"><span class="wlgrip" title="つかんで上下に動かす" aria-label="つかんで動かす">⠿</span><button type="button" class="btn sm" data-ma="lmv" data-k="' + esc(k) + '" data-j="' + j + '" data-d="-1" aria-label="ひとつ上へ"' + (j < 0 ? " disabled" : "") + '>↑</button><button type="button" class="btn sm" data-ma="lmv" data-k="' + esc(k) + '" data-j="' + j + '" data-d="1" aria-label="ひとつ下へ"' + (j + 1 >= ls.length ? " disabled" : "") + '>↓</button>' +
         (j >= 0 ? '<button class="btn sm" data-ma="ldel" data-k="' + esc(k) + '" data-j="' + j + '">消す</button>' : "<span></span>") + "</span></div>";
       const sel = (f, cur, opts) => '<select data-mc="' + f + '" data-k="' + esc(k) + '" style="width:auto">' + opts.map(o => '<option value="' + esc(o[0]) + '"' + (cur === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select>";
       b = '<div class="wcard" style="border:0;padding:4px 0 8px"><label>見出し</label><input type="text" value="' + esc(d.t) + '" data-mf="t" data-k="' + esc(k) + '">' +
@@ -291,6 +291,11 @@
   /* ---------- 操作 ---------- */
   function refreshList() { const l = $("mm_l"); if (l) l.innerHTML = listH(l.dataset.s); }
   document.addEventListener("toggle", e => { const d = e.target; if (!d || d.tagName !== "DETAILS") return; if (d.dataset.mk) ui.open[d.dataset.mk] = d.open; else if (d.dataset.ph === "mgr") ui.mgr = d.open; }, true);
+  document.addEventListener("wlsort", e => {
+    const el = e.detail.el; if (!el.dataset.mf) return; const it = find(el.dataset.k); if (!it) return; const d = it.d;
+    const all0 = [{ t: d.ut || "", u: d.u || "" }].concat(d.ls || []), n = window.wlReorder(all0, e.detail.order); if (!n) return;
+    d.ut = n[0].t; d.u = n[0].u; d.ls = n.slice(1); touch(it.c); A.render();
+  });
   document.addEventListener("click", e => {
     const t = e.target.closest && e.target.closest("[data-ma]"); if (!t) return;
     const a = t.dataset.ma, k = t.dataset.k, it = k ? find(k) : null, s = t.dataset.s;

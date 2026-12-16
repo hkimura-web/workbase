@@ -389,7 +389,7 @@
   }
   /* 手順・メモ: 上に「＋ 新しいメモ」と検索。メモは見出しだけに畳んであり、押すと開く */
   function linkRows(d, i) {
-    const row = (t, u, fn, fu, j, ph) => '<div class="wlrow"><input type="text" value="' + esc(t) + '" placeholder="' + ph + '" data-wf="' + fn + '" data-i="' + i + '" data-j="' + j + '" aria-label="リンクの名前"><input type="url" value="' + esc(u) + '" placeholder="https://…" data-wf="' + fu + '" data-i="' + i + '" data-j="' + j + '" autocomplete="off" aria-label="リンクのURL">' + '<span class="wlbtn"><button type="button" class="btn sm" data-wact="doc-lmv" data-i="' + i + '" data-j="' + j + '" data-d="-1" aria-label="ひとつ上へ"' + (j < 0 ? " disabled" : "") + '>↑</button><button type="button" class="btn sm" data-wact="doc-lmv" data-i="' + i + '" data-j="' + j + '" data-d="1" aria-label="ひとつ下へ"' + (j + 1 >= (d.ls || []).length ? " disabled" : "") + '>↓</button>' + (j >= 0 ? '<button class="btn sm" data-wact="doc-ldel" data-i="' + i + '" data-j="' + j + '" aria-label="このリンクを消す">消す</button>' : "") + "</span></div>";
+    const row = (t, u, fn, fu, j, ph) => '<div class="wlrow"><input type="text" value="' + esc(t) + '" placeholder="' + ph + '" data-wf="' + fn + '" data-i="' + i + '" data-j="' + j + '" aria-label="リンクの名前"><input type="url" value="' + esc(u) + '" placeholder="https://…" data-wf="' + fu + '" data-i="' + i + '" data-j="' + j + '" autocomplete="off" aria-label="リンクのURL">' + '<span class="wlbtn"><span class="wlgrip" title="つかんで上下に動かす" aria-label="つかんで動かす">⠿</span><button type="button" class="btn sm" data-wact="doc-lmv" data-i="' + i + '" data-j="' + j + '" data-d="-1" aria-label="ひとつ上へ"' + (j < 0 ? " disabled" : "") + '>↑</button><button type="button" class="btn sm" data-wact="doc-lmv" data-i="' + i + '" data-j="' + j + '" data-d="1" aria-label="ひとつ下へ"' + (j + 1 >= (d.ls || []).length ? " disabled" : "") + '>↓</button>' + (j >= 0 ? '<button class="btn sm" data-wact="doc-ldel" data-i="' + i + '" data-j="' + j + '" aria-label="このリンクを消す">消す</button>' : "") + "</span></div>";
     return row(d.ut || "", d.u || "", "doc-ut", "doc-u", -1, "名前（例：ブレンド）") + (d.ls || []).map((x, j) => row(x.t, x.u, "doc-lt", "doc-lu", j, "名前（例：参考サイト）")).join("");
   }
   const usedBy = d => { const l = W.S.tasks.filter(t => t.p === d.id); return l.length ? '<div class="wuse"><span class="note">この手順を使う仕事：</span>' + l.map(t => '<button class="btn sm" data-wact="op" data-id="' + t.id + '" data-m="' + (t.rep ? ORDER[Math.max(0, Math.min(11, fyIdx()))] : t.m) + '">' + (t.rep ? "毎月" : t.m + "月") + " " + esc(t.t) + "</button>").join(" ") + "</div>" : '<div class="wuse"><span class="note">この手順を使う仕事は、まだありません。仕事の編集画面の「手順メモ」で選ぶと、つながります。</span></div>'; };
@@ -573,6 +573,11 @@
     const i = $("wimgbig"); i.dataset.z = z; i.style.width = z === "fit" ? "100%" : z === "x2" ? "200%" : "300%";
     document.querySelectorAll("[data-wzoom]").forEach(b => b.setAttribute("aria-pressed", b.dataset.wzoom === z));
   }
+  document.addEventListener("wlsort", e => {
+    const el = e.detail.el; if (!el.dataset.wf) return; const d = W.S.docs[+el.dataset.i]; if (!d) return;
+    const all0 = [{ t: d.ut || "", u: d.u || "" }].concat(d.ls || []), n = window.wlReorder(all0, e.detail.order); if (!n) return;
+    d.ut = n[0].t; d.u = n[0].u; d.ls = n.slice(1); ui.docOpen[d.id] = true; save(); A.render();
+  });
   document.addEventListener("click", e => {
     const im = e.target.closest(".wim");
     if (im) { $("wimgbig").src = im.src; zoom("fit"); if (!$("wimgdlg").open) $("wimgdlg").showModal(); return; }

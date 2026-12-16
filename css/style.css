@@ -1555,3 +1555,8 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 .aidragging{opacity:.35}
 .aighost{position:fixed;z-index:60;margin:0;pointer-events:none;opacity:.95;box-shadow:0 6px 18px rgba(0,0,0,.28);background:var(--surface,#fff);border-radius:10px;cursor:grabbing}
 .aidragnote{font-size:.85em}
+/* 資料リンクのつかんで並べ替え */
+.wlgrip{cursor:grab;touch-action:none;user-select:none;padding:2px 8px;font-size:18px;line-height:1;color:var(--muted,#888);border-radius:6px}
+.wlgrip:hover{background:rgba(128,128,128,.18)}
+.wlrow.wldrag{opacity:.35}
+.wlghost{position:fixed;z-index:70;margin:0;pointer-events:none;opacity:.95;background:var(--surface,#fff);box-shadow:0 6px 18px rgba(0,0,0,.28);border-radius:8px;padding:4px}
