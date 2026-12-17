@@ -114,6 +114,13 @@
         else if (t.m === 12 && T.indexOf("通知表プレビューチェック") === 0) { t.c = Array.isArray(t.c) ? t.c : []; if (!t.c.includes(XC1)) t.c.push(XC1); }
       });
     }
+    if (!s.xm2) { s.xm2 = 1; /* 通知表準備（毎学期）：出席停止・忌引の回数は、BLENDで自動にならないので、備考欄に書かれているか確認（1回だけ入れる） */
+      const KN = "★出席停止・忌引の回数は、BLENDで自動にならない。備考欄に正しく書かれているか確認！（毎学期）", KC = "出席停止・忌引の回数が、通知表の備考欄に記載されている（BLENDは自動にならない）";
+      s.tasks.forEach(t => { if (String(t.t).indexOf("通知表準備") !== 0) return;
+        const ls = String(t.n || "").split("\n").filter(Boolean); if (!ls.some(x => x.indexOf("出席停止") >= 0)) { ls.unshift(KN); t.n = ls.join("\n"); }
+        t.c = Array.isArray(t.c) ? t.c : []; if (!t.c.includes(KC)) t.c.unshift(KC); });
+      const dd = (s.docs || []).find(d => d.id === "d2"); if (dd && String(dd.b || "").indexOf("出席停止・忌引の回数") < 0) dd.b = String(dd.b || "") + "\n※出席停止・忌引の回数はBLENDで自動にならない。毎学期、備考欄に書かれているか必ず確認";
+    }
     s.gk = s.gk && typeof s.gk === "object" && !Array.isArray(s.gk) ? s.gk : {};
     if (!s.gkseed && root.GK_SEED) { Object.keys(root.GK_SEED).forEach(k => { if (!s.gk[k]) s.gk[k] = JSON.parse(JSON.stringify(root.GK_SEED[k])); }); s.gkseed = 1; } /* 月間予定：はじめの月（12月）を、1回だけ入れる */
     s.tasks.forEach(t => { if (t.ddy && t.ddy !== s.y) { t.dd = t.dd0 || 0; if (t.m0) t.m = t.m0; delete t.ddy; delete t.dd0; delete t.m0; } }); /* 月間予定で今年だけ付けた日付は、翌年度にもとへ戻す */
@@ -272,7 +279,7 @@
   function item(t, m, tag) {
     const dn = isD(t, m);
     return '<div class="wit' + (dn ? " dn" : "") + (/^【出題】/.test(t.t) ? " wex" : /^【監督】/.test(t.t) ? " wkn" : "") + '"><input type="checkbox" aria-label="完了" ' + (dn ? "checked" : "") + ' data-wchg="tg" data-id="' + t.id + '" data-m="' + m + '"><div class="wbody" data-wact="op" data-id="' + t.id + '" data-m="' + m + '"><b class="tsedt" data-wact="eo" data-id="' + t.id + '" role="button" tabindex="0" title="押すと、名前・月日などをすぐ直せます">' + esc(t.t) + '</b> <span class="wc">' + RL[t.r] + (t.tg ? " " + tgl(t.tg) : "") + (t.dd && !t.rep ? " " + m + "/" + t.dd : "") + "</span>" + (tag || "") +
-      (t.n ? '<div class="ww">⚠ ' + esc(t.n.split("\n")[0]) + "</div>" : "") + (t.k ? '<div class="wk">📝 ' + esc(t.k.split("\n")[0]) + "</div>" : "") + (t.p ? (() => { const p = (W.S.docs.find(d => d.id === t.p)) || (A.movedDoc && A.movedDoc(t.p)); return p ? '<div class="wpm">📖 手順メモ：' + esc(p.t) + "</div>" : ""; })() : "") + "</div></div>";
+      (t.n ? '<div class="ww">⚠ ' + esc(t.n.split("\n").filter(Boolean).slice(0, 3).join("　／　")) + "</div>" : "") + (t.k ? '<div class="wk">📝 ' + esc(t.k.split("\n")[0]) + "</div>" : "") + (t.p ? (() => { const p = (W.S.docs.find(d => d.id === t.p)) || (A.movedDoc && A.movedDoc(t.p)); return p ? '<div class="wpm">📖 手順メモ：' + esc(p.t) + "</div>" : ""; })() : "") + "</div></div>";
   }
   const TAGS = [["komu", "校務全般"], ["class", "クラス"], ["jugyo", "授業"], ["kokugo", "国語科"], ["seiseki", "テスト成績"], ["bukatsu", "部活動"]]; /* この順番で、重要Tipsも並ぶ */
   const TAGDEF = { d1: "seiseki", d17: "seiseki", d2: "class", d3: "class", d4: "class", d5: "class", d6: "class", d7: "class", d8: "class", d9: "class", d10: "class", d11: "class", d12: "class", d13: "class", d14: "class", d15: "class", d16: "class" };
