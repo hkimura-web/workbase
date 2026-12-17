@@ -2262,12 +2262,16 @@
     {
      "t": "【生徒確認用】個人用確認画面",
      "u": "https://script.google.com/a/macros/gs.kgm.ed.jp/s/AKfycbyrmtGjQdbcaV9JQflS96ugdYwmHmITOSSQPrO2sFYG8LnGLGm3S0qEuYGhmwNY1R-upg/exec"
+    },
+    {
+     "t": "",
+     "u": ""
     }
    ],
    "t": "📋指導要録",
    "tag": "",
    "tip": true,
-   "u": "",
+   "u": "https://docs.google.com/spreadsheets/d/1bPW34mLxF-JigIZswaQafTqYZuuk3rFiL9EEeWs3ji8/edit?gid=2064436690#gid=2064436690",
    "ut": "📋生徒記録システム_2026_S1-1"
   },
   {
