@@ -24,11 +24,15 @@
   function bodyH(scope) {
     const sorting = sortOn(), q = nf(ui.q).split(/\s+/).filter(Boolean);
     const rows = rowsOf().map(r => ({ k: r.k, n: r.n, col: r.col, all: r.l, l: q.length ? r.l.filter(it => q.every(w => nf(it.t + " " + it.tag + " " + (it.kw || "")).indexOf(w) >= 0)) : r.l }));
-    const me = rows.find(r => r.k === scope), others = rows.filter(r => r.k !== scope && r.l.length);
+    const wk = scope === "work";   /* 校務のホームだけ：いちばん上に「クラス」、次に「校務」、ほかのTipsは etc → 授業 → テスト成績 の順 */
+    const pre = wk ? rows.find(r => r.k === "hr") : null;
+    const me = rows.find(r => r.k === scope), others = rows.filter(r => r.k !== scope && !(pre && r.k === "hr") && r.l.length);
+    if (wk) { const rk = r => (r.k === "class" ? 1 : r.k === "test" ? 2 : 0); others.sort((x, y) => rk(x) - rk(y)); }
     const row = r => '<div class="tprow"><span class="tplab" style="' + (r.col ? "background:" + r.col + ";color:" + ((A.memo && A.memo.ink) || "#222") : "") + '">' + esc(r.n) + '</span><span class="tpchips">' + r.l.map(it => chip(it, sorting, r.k === "work" ? "" : r.col)).join("") + "</span></div>";
     const cnt = others.reduce((a, r) => a + r.l.length, 0), openMore = ui.more || q.length > 0;
     let b = "";
     if (sorting) b += '<p class="note" style="margin:0 0 6px">ボタンをつかんで、同じ段の中で動かしたい場所にドラッグして離してください。 <button class="btn sm" data-wact="tip-auto">自動の並びに戻す</button></p>';
+    if (pre && pre.l.length) b += row(pre);
     if (me && me.l.length) b += row(me);
     else if (me && q.length) b += '<p class="note" style="margin:0">' + esc(me.n) + "のTipsには、見つかりません。</p>";
     else if (me) b += '<p class="note" style="margin:0">' + esc(me.n) + "の「手順・メモ」で ☆ を押すと、ここに並びます。</p>";
