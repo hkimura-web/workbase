@@ -2236,6 +2236,10 @@
    "img": [],
    "ls": [
     {
+     "t": "GoogleDrive",
+     "u": "https://drive.google.com/drive/u/0/folders/1vHihE7FUNm2zP4n5OfkadYjNoi08miR4"
+    },
+    {
      "t": "S1-1指導要録資料",
      "u": "https://docs.google.com/spreadsheets/d/1nunck2Sur7n2negbkOGUqZXK9B2xQYhLNumqkaakokU/edit?gid=1272719994#gid=1272719994"
     },
@@ -2258,10 +2262,6 @@
     {
      "t": "【生徒確認用】個人用確認画面",
      "u": "https://script.google.com/a/macros/gs.kgm.ed.jp/s/AKfycbyrmtGjQdbcaV9JQflS96ugdYwmHmITOSSQPrO2sFYG8LnGLGm3S0qEuYGhmwNY1R-upg/exec"
-    },
-    {
-     "t": "GoogleDrive",
-     "u": "https://drive.google.com/drive/u/0/folders/1vHihE7FUNm2zP4n5OfkadYjNoi08miR4"
     }
    ],
    "t": "📋指導要録",
