@@ -2253,10 +2253,6 @@
      "u": "https://docs.google.com/spreadsheets/d/1coeU3UCaEPLb0k_0bHZIFzzz92B-26jThI2VIURSftA/edit?gid=586461235#gid=586461235"
     },
     {
-     "t": "文章検合格者(福山合格)",
-     "u": "https://docs.google.com/spreadsheets/d/1QtdUo5Z7O9the4NOvjbU-WaTYFI5oO5V/edit?gid=1400950720#gid=1400950720"
-    },
-    {
      "t": "【生徒確認用】出欠データ",
      "u": "https://docs.google.com/spreadsheets/d/1jKS_00e8bmrg5bkCrEUDCP1dm_OHNqCJTcoW_6qw_lk/edit?gid=0#gid=0"
     },
@@ -2267,6 +2263,10 @@
     {
      "t": "【生徒確認用】個人用確認画面",
      "u": "https://script.google.com/a/macros/gs.kgm.ed.jp/s/AKfycbyrmtGjQdbcaV9JQflS96ugdYwmHmITOSSQPrO2sFYG8LnGLGm3S0qEuYGhmwNY1R-upg/exec"
+    },
+    {
+     "t": "文章検合格者(福山合格)",
+     "u": "https://docs.google.com/spreadsheets/d/1QtdUo5Z7O9the4NOvjbU-WaTYFI5oO5V/edit?gid=1400950720#gid=1400950720"
     }
    ],
    "t": "📋指導要録",
