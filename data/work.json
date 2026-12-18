@@ -2460,6 +2460,10 @@
    "img": [],
    "ls": [
     {
+     "t": "◇生徒情報(GoogleNotebook)",
+     "u": "https://notebook.google.com/notebook/b947e936-b4ab-4a37-99e1-1ff1d67265b3"
+    },
+    {
      "t": "名簿・提出物",
      "u": "https://docs.google.com/spreadsheets/d/1kYnR1ZaBomfJ7rg_qhjw6IFN0Z6_ydjUqKBo1-43ISs/edit?gid=804370955#gid=804370955"
     },
@@ -2490,10 +2494,6 @@
     {
      "t": "◆全校生徒名簿",
      "u": "https://docs.google.com/spreadsheets/d/1Vv2SyAs_n7QbgAm4f9CRVXyhIIViTKlsqAJ2_FYN9AE/edit?gid=1861530256#gid=1861530256"
-    },
-    {
-     "t": "◇生徒情報(GoogleNotebook)",
-     "u": "https://notebook.google.com/notebook/b947e936-b4ab-4a37-99e1-1ff1d67265b3"
     }
    ],
    "t": "📍クラス",
