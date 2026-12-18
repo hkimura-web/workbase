@@ -2518,35 +2518,6 @@
    "ut": ""
   },
   {
-   "b": "",
-   "cat": "hr",
-   "id": "d1793700590066",
-   "img": [],
-   "ls": [
-    {
-     "t": "生徒情報",
-     "u": "https://docs.google.com/document/d/1V30TVdlRF3O8-GUebX1rant4cqxE66UbNaPKCXV1hPE/edit?tab=t.0"
-    },
-    {
-     "t": "【AI】生徒情報",
-     "u": "https://notebook.google.com/notebook/b947e936-b4ab-4a37-99e1-1ff1d67265b3"
-    },
-    {
-     "t": "生徒会名簿",
-     "u": "https://docs.google.com/spreadsheets/d/1DYdq1h7LQMmHN51fIJG_wA3h1bzk1LbG8MlnZTPag9s/edit?gid=1526434134#gid=1526434134"
-    },
-    {
-     "t": "◆全校生徒名簿",
-     "u": "https://docs.google.com/spreadsheets/d/1Vv2SyAs_n7QbgAm4f9CRVXyhIIViTKlsqAJ2_FYN9AE/edit?gid=1861530256#gid=1861530256"
-    }
-   ],
-   "t": "📍S1-1生徒情報",
-   "tag": "",
-   "tip": true,
-   "u": "https://docs.google.com/spreadsheets/d/1LlrvW2Q69NHbk2mr7MJWbL-try9C9gAuyY9_VXKFDBA/edit?pli=1&gid=1111864744#gid=1111864744",
-   "ut": "クラス関係データ"
-  },
-  {
    "b": "入試問題解き直し用封筒は2026年度から使っていない。",
    "id": "d1793589898829",
    "img": [],
@@ -5263,7 +5234,6 @@
   "d1796790865698",
   "d1795348739321",
   "d1793703517144",
-  "d1793700590066",
   "d1794210531817",
   "d1793785017260",
   "d1794111654778",
