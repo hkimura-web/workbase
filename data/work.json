@@ -2460,6 +2460,10 @@
    "img": [],
    "ls": [
     {
+     "t": "◆生徒情報",
+     "u": "https://docs.google.com/document/d/1V30TVdlRF3O8-GUebX1rant4cqxE66UbNaPKCXV1hPE/edit?tab=t.0"
+    },
+    {
      "t": "◇生徒情報(GoogleNotebook)",
      "u": "https://notebook.google.com/notebook/b947e936-b4ab-4a37-99e1-1ff1d67265b3"
     },
@@ -2498,17 +2502,13 @@
     {
      "t": "クラススローガン",
      "u": "https://docs.google.com/document/d/1xpkeiHJByQLuVQ1HicgQBAZX7RmNXXX7zoLo7t92zfQ/edit?tab=t.2yczew413n9d#heading=h.erhcz0pwcc0v"
-    },
-    {
-     "t": "◆指導要録・通知表",
-     "u": "https://script.google.com/a/macros/gs.kgm.ed.jp/s/AKfycbxIvnpIvoWniwU-fE6ZsO15yNYQpqOYdq21rdFwg6K4NGxmM-XDV_s6mKDsDWrQj3jTKQ/exec"
     }
    ],
    "t": "📍クラス・生徒情報",
    "tag": "",
    "tip": true,
-   "u": "https://docs.google.com/document/d/1V30TVdlRF3O8-GUebX1rant4cqxE66UbNaPKCXV1hPE/edit?tab=t.0",
-   "ut": "◆生徒情報"
+   "u": "https://script.google.com/a/macros/gs.kgm.ed.jp/s/AKfycbxIvnpIvoWniwU-fE6ZsO15yNYQpqOYdq21rdFwg6K4NGxmM-XDV_s6mKDsDWrQj3jTKQ/exec",
+   "ut": "◆指導要録・通知表"
   },
   {
    "b": "",
