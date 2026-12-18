@@ -2460,6 +2460,10 @@
    "img": [],
    "ls": [
     {
+     "t": "名簿・提出物",
+     "u": "https://docs.google.com/spreadsheets/d/1kYnR1ZaBomfJ7rg_qhjw6IFN0Z6_ydjUqKBo1-43ISs/edit?gid=804370955#gid=804370955"
+    },
+    {
      "t": "ｸﾗｽ関係ﾃﾞｰﾀ(委員・掃除・面談ほか)",
      "u": "https://docs.google.com/spreadsheets/d/1LlrvW2Q69NHbk2mr7MJWbL-try9C9gAuyY9_VXKFDBA/edit?pli=1&gid=1111864744#gid=1111864744"
     },
@@ -2486,17 +2490,13 @@
     {
      "t": "◆全校生徒名簿",
      "u": "https://docs.google.com/spreadsheets/d/1Vv2SyAs_n7QbgAm4f9CRVXyhIIViTKlsqAJ2_FYN9AE/edit?gid=1861530256#gid=1861530256"
-    },
-    {
-     "t": "◆生徒情報",
-     "u": "https://docs.google.com/document/d/1V30TVdlRF3O8-GUebX1rant4cqxE66UbNaPKCXV1hPE/edit?tab=t.0"
     }
    ],
    "t": "📍クラス",
    "tag": "",
    "tip": true,
-   "u": "https://docs.google.com/spreadsheets/d/1kYnR1ZaBomfJ7rg_qhjw6IFN0Z6_ydjUqKBo1-43ISs/edit?gid=804370955#gid=804370955",
-   "ut": "名簿・提出物"
+   "u": "https://docs.google.com/document/d/1V30TVdlRF3O8-GUebX1rant4cqxE66UbNaPKCXV1hPE/edit?tab=t.0",
+   "ut": "◆生徒情報"
   },
   {
    "b": "",
