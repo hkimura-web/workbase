@@ -36,16 +36,16 @@
    "img": [],
    "ls": [
     {
+     "t": "【超重要】成績CSV書き出しマニュアル",
+     "u": "https://docs.google.com/document/d/1ehUHB_bfNr9zK5DvQSDBcj_i1Lc5DdSQvhzQTl2hd4c/edit?userstoinvite=redbbull@gmail.com&role=writer&tab=t.0"
+    },
+    {
      "t": "💯素点・全クラス(現国)",
      "u": "https://docs.google.com/spreadsheets/d/1fX7EPMYI-qP-EjSCIEGyJI8FYXc-9CZw9gUtqPg1LwI/edit?gid=202600001#gid=202600001"
     },
     {
      "t": "💯素点・全クラス(言語)",
      "u": "https://docs.google.com/spreadsheets/d/1kfg2OaC9gENWp64K4WXlcd72azQxUldFordqBxjKz_c/edit?gid=202600001#gid=202600001"
-    },
-    {
-     "t": "観点別評価新システム",
-     "u": "file:///G:/%E3%83%9E%E3%82%A4%E3%83%89%E3%83%A9%E3%82%A4%E3%83%96/AI/%E2%97%86%E8%87%AA%E4%BD%9C%E3%82%A2%E3%83%97%E3%83%AA/%E2%97%86BLEND%E9%96%A2%E4%BF%82%E3%83%84%E3%83%BC%E3%83%AB/%E2%97%86%E8%A9%95%E4%BE%A1%E8%87%AA%E5%8B%95%E7%AE%97%E5%87%BA%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0(New)/%E8%A6%B3%E7%82%B9%E5%88%A5%E8%A9%95%E4%BE%A1%20%E6%88%90%E7%B8%BE%E5%87%A6%E7%90%86.html"
     },
     {
      "t": "◆知識換算シート(小テスト・期末テスト)",
@@ -107,8 +107,8 @@
    "t": "2026Test&S1成績算出作業",
    "tag": "seiseki",
    "tip": true,
-   "u": "https://docs.google.com/document/d/1ehUHB_bfNr9zK5DvQSDBcj_i1Lc5DdSQvhzQTl2hd4c/edit?userstoinvite=redbbull@gmail.com&role=writer&tab=t.0",
-   "ut": "【超重要】成績CSV書き出しマニュアル"
+   "u": "file:///G:/%E3%83%9E%E3%82%A4%E3%83%89%E3%83%A9%E3%82%A4%E3%83%96/AI/%E2%97%86%E8%87%AA%E4%BD%9C%E3%82%A2%E3%83%97%E3%83%AA/%E2%97%86BLEND%E9%96%A2%E4%BF%82%E3%83%84%E3%83%BC%E3%83%AB/%E2%97%86%E8%A9%95%E4%BE%A1%E8%87%AA%E5%8B%95%E7%AE%97%E5%87%BA%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0(New)/%E8%A6%B3%E7%82%B9%E5%88%A5%E8%A9%95%E4%BE%A1%20%E6%88%90%E7%B8%BE%E5%87%A6%E7%90%86.html",
+   "ut": "観点別評価新システム"
   },
   {
    "b": "",
@@ -1214,6 +1214,6 @@
    "t": "主体性評価・漢字小テスト評価算出"
   }
  ],
- "upd": 1797738001931,
+ "upd": 1797738006389,
  "v": 1
 }
