@@ -334,6 +334,7 @@
     h += '<section class="panel p-kin"><header class="panel-h"><h2>バックアップ</h2></header><div class="panel-b"><button class="btn" data-kact="export">ファイルに書き出す</button></div></section>';
     return h;
   }
+  A.kintai.data = () => (Q.ready ? Q.S : null);
   A.kintai.view = function () {
     if (!Q.ready) return '<p class="note">読み込んでいます…</p>';
     return { home: viewHome, cal: viewCal, yk: viewYk, ot: viewOt, fh: viewFh, ev: viewEv, set: viewSet }[ui.tab]();

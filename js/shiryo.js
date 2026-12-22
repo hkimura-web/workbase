@@ -41,6 +41,7 @@
     });
     return h || '<p class="note">見つかりません。</p>';
   }
+  A.shiryo.data = () => Q.d;
   A.shiryo.view = function () {
     load();
     if (Q.st !== "done") return '<p class="note">読み込んでいます…</p>';

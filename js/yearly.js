@@ -94,6 +94,7 @@
     const ys = {}; Q.S.items.map((it, i) => [it, i]).filter(x => match(x[0])).sort((a, b) => (b[0].from || "").localeCompare(a[0].from || "")).forEach(([it, i]) => { (ys[it.y] = ys[it.y] || []).push(card(it, i)); });
     return Object.keys(ys).sort((a, b) => b - a).map(y => '<h3 class="yh">' + y + "年度</h3>" + ys[y].join("")).join("") || '<p class="note">該当するノートがありません。</p>';
   }
+  A.yearly.data = () => (Q.ready ? Q.S : null);
   A.yearly.view = function () {
     if (!Q.ready) return '<p class="note">読み込み中…</p>';
     let h = "";

@@ -338,6 +338,7 @@
     return W.S.docs.map(d => ({ src: "work", id: d.id, t: d.t, tag: tagName(d.tag), star: !!d.tip,
       detail: () => '<div>' + nl(d.b) + "</div>" + (dlinks(d).length ? '<div class="wlnks">' + lnkH(d) + "</div>" : "") + imgs(d) }));
   };
+  A.work.openTask = (id, m) => openTask(id, m);
   A.work.openDoc = id => { ui.docOpen[id] = true; ui.tab = "docs"; };
   function tipsH() {
     const l = tipList(), used = TAGS.filter(t => l.some(d => d.tag === t[0])), sorting = ui.tipSort;

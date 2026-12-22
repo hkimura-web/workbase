@@ -250,6 +250,7 @@ const TIPS1 = [["第1回横浜市記録会", false, "・市陸協の高校最初
     h += panel("バックアップ", '<button class="btn" data-ract="export">ファイルに書き出す</button>');
     return h;
   }
+  A.rikujo.data = () => (Q.ready ? Q.S : null);
   A.rikujo.view = function () {
     if (!Q.ready) return '<p class="note">読み込んでいます…</p>';
     return { home: viewHome, meets: viewMeets, jaaf: viewJaaf, how: viewHow, set: viewSet }[ui.tab]();
