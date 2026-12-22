@@ -85,6 +85,26 @@
   }
   /* 開いたときにも一度確かめて、古い画面なら先に知らせる */
   setTimeout(() => { try { const s = getSettings(); if (s.token) guard(s).catch(() => {}); } catch (e) { /* 何もしない */ } }, 2500);
+  /* 自動バックアップ：保存に成功するたびに、その内容をこの端末に残す（直近12回分・ファイルが大きすぎるときは残さない）。
+     誤って消したときは、設定の「自動バックアップ」から書き出して、「JSONを読み込む」などで戻せる */
+  const BK = "jd.bk.idx", BKMAX = 12, BKSIZE = 1500000;
+  function bkList() { try { const l = JSON.parse(LS.get(BK) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function backupKeep(path, text) {
+    try {
+      if (text.length > BKSIZE) return;
+      let l = bkList();
+      const last = l.filter(x => x.p === path).pop(); if (last && LS.get("jd.bk." + last.id) === text) return;
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      l.push({ id, p: path, t: Date.now(), n: text.length });
+      while (l.length > BKMAX) LS.del("jd.bk." + l.shift().id);
+      let ok = LS.set("jd.bk." + id, text);
+      while (!ok && l.length > 1) { LS.del("jd.bk." + l.shift().id); ok = LS.set("jd.bk." + id, text); }   /* 容量がいっぱいなら古いものから消す */
+      if (!ok) l = l.filter(x => x.id !== id);
+      LS.set(BK, JSON.stringify(l));
+    } catch (e) { /* バックアップに失敗しても、保存そのものは続ける */ }
+  }
+  const backupList = () => bkList().slice().reverse();
+  const backupGet = id => LS.get("jd.bk." + id);
   async function remotePut(s, path, text, sha, message) {
     if (path !== STAMP) await guard(s);
     const body = { message, content: b64e(text), branch: s.branch };
@@ -92,6 +112,7 @@
     const res = await fetch(ghUrl(s, path), { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, headers(s)), body: JSON.stringify(body) });
     if (!res.ok) await fail(res);
     const j = await res.json();
+    if (path !== STAMP) backupKeep(path, text);
     return { sha: j.content.sha };
   }
   function explain(e) {
@@ -102,5 +123,5 @@
     return e.message || "接続できませんでした。";
   }
 
-  root.JDStore = { LS, getSettings, saveSettings, remoteGet, remotePut, explain };
+  root.JDStore = { LS, getSettings, saveSettings, remoteGet, remotePut, explain, backupList, backupGet };
 })(window);

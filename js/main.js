@@ -498,6 +498,14 @@
     };
     rd.readAsText(f);
   }
+  /* 設定の「自動バックアップ」を開いたときに、一覧を出す */
+  document.addEventListener("toggle", e => {
+    if (!e.target || e.target.id !== "s_bkd" || !e.target.open) return;
+    const l = (S.backupList && S.backupList()) || [], box = $("s_bk");
+    const nm = p => ({ "data/work.json": "校務", "data/kintai.json": "勤怠", "data/seiseki.json": "テスト成績", "data/jugyomemo.json": "授業メモ", "data/rikujo.json": "陸上部" }[p] || p.split("/").pop());
+    box.innerHTML = l.length ? l.map(x => { const d = new Date(x.t), w = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+      return '<div style="margin:3px 0"><button class="btn sm" data-act="bk-dl" data-id="' + x.id + '" data-p="' + J.esc(x.p) + '" data-w="' + w + '">書き出す</button> ' + J.esc(nm(x.p)) + "　" + (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + "　" + Math.round(x.n / 1024) + "KB</div>"; }).join("") + '<p class="note" style="margin:6px 0 0">書き出したファイルは、元の場所のデータとして、GitHubのdataフォルダに入れ直せば戻せます。</p>' : "まだバックアップはありません（保存すると、ここに残ります）。";
+  }, true);
   function exportJson() {
     const url = URL.createObjectURL(new Blob([J.toJSON(A.st)], { type: "application/json" }));
     const a = document.createElement("a"); a.href = url; a.download = A.st.term.id + ".json"; document.body.appendChild(a); a.click(); a.remove();
@@ -645,6 +653,11 @@
       case "test": testConn(); break;
       case "save-settings": S.saveSettings(readForm()); $("dlg").close(); loadTerm(term ? term.id : null); break;
       case "export": exportJson(); break;
+      case "bk-dl": {
+        const txt = S.backupGet(t.dataset.id); if (!txt) { $("s_msg").textContent = "このバックアップは見つかりませんでした。"; break; }
+        const url = URL.createObjectURL(new Blob([txt], { type: "application/json" })), a2 = document.createElement("a");
+        a2.href = url; a2.download = (t.dataset.p || "backup").split("/").pop().replace(/\.json$/, "") + "-" + t.dataset.w + ".json"; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); break;
+      }
       case "forget": {
         if (dirty) { $("s_msg").textContent = "まだ保存していない変更があります。先に保存するか、「JSONを書き出す」を押してください。"; break; }
         if (!forgetArmed) { forgetArmed = true; t.textContent = "もう一度押すと、設定を消します"; break; }
