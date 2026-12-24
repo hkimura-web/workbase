@@ -30,6 +30,7 @@
     const arr = (k, dk) => { s[k] = (Array.isArray(s[k]) ? s[k] : []).filter(r => r && typeof r === "object" && okd(r[dk])).map(r => Object.assign({}, r, { id: String(r.id || uid()) })); };
     arr("yk", "date"); arr("ot", "date"); arr("tu", "date"); arr("ev", "date");
     s.fh = (Array.isArray(s.fh) ? s.fh : []).filter(r => r && typeof r === "object").map(r => Object.assign({}, r, { id: String(r.id || uid()) }));
+    s.ev.forEach(e => { if (e.date === "2027-01-07" && e.text === "9/5市総体 教員研修会②") e.text = "教員研修会②"; });   /* 「9/5市総体」は不要（振替休日の記録とは別のメモだった） */
     s.heat = heatMig(s.heat);
     s.upd = s.upd || 0;
     return s;
@@ -176,14 +177,32 @@
   };
 
   /* ---------- 授業側とのつながり ---------- */
-  const kinEv = d => { const e = Q.ready && Q.S.ev.find(x => x.date === d); return e ? e.text : ""; };
-  A.evOf = d => (A.st && A.st.events && A.st.events[d]) || kinEv(d) || "";
+  /* 振替休日の表示は、「振替休日」の記録（勤怠）を正とする：「振替休日（10/18 第二大会）」。
+     行事予定に手で書いた「10/18第二大会」のようなメモは、記録と一致したら自動で隠す */
+  const fhOn = d => (Q.ready ? Q.S.fh.filter(r => r.d1 === d || r.d2 === d) : []);
+  const fhLabel = r => (r.kind === "振替休業" ? "振替休業" : r.method === "半日×2" ? "振替半日" : "振替休日") + "（" + [r.work ? md(r.work) : "", r.what || ""].filter(Boolean).join(" ") + "）";
+  const nz = x => String(x || "").normalize("NFKC").replace(/\s+/g, "");
+  function kinEv(d) {
+    const e = Q.ready && Q.S.ev.find(x => x.date === d); if (!e || !e.text) return "";
+    let t = nz(e.text), raw = e.text.trim();
+    fhOn(d).forEach(r => {   /* 「10/18第二大会」を、記録（勤務日・要件）と照らして、取り除く */
+      if (!r.work) return; const p2 = nz(md(r.work) + (r.what || ""));
+      if (t.indexOf(p2) === 0) {   /* 取り除いたあとの文字は、元の書き方（②など）のまま残す */
+        t = t.slice(p2.length); let n = 0, i = 0; const o = e.text;
+        while (i < o.length && n < p2.length) { n += nz(o[i]).length; i++; }
+        raw = o.slice(i).trim();
+      }
+    });
+    return t ? raw : "";
+  }
+  const evJoin = (d, base) => [fhOn(d).map(fhLabel).join("・"), base || kinEv(d)].filter(Boolean).join("　");
+  A.evOf = d => evJoin(d, (A.st && A.st.events && A.st.events[d]) || "");
   A.evList = (from, to) => {
     const ds = new Set(); if (A.st && A.st.events) Object.keys(A.st.events).forEach(d => { if (A.st.events[d]) ds.add(d); });
-    if (Q.ready) Q.S.ev.forEach(e => { if (e.text) ds.add(e.date); });
-    return [...ds].filter(d => d >= from && d <= to).sort();
+    if (Q.ready) { Q.S.ev.forEach(e => { if (e.text) ds.add(e.date); }); Q.S.fh.forEach(r => { if (r.d1) ds.add(r.d1); if (r.d2) ds.add(r.d2); }); }
+    return [...ds].filter(d => d >= from && d <= to && A.evOf(d)).sort();
   };
-  J.evExtra = kinEv;
+  J.evExtra = kinEv; J.evJoin = evJoin;
   /* 月間予定の取り込み用: 行事予定に、その日の予定を書き足す（同じ言葉があれば詳しい書き方に置きかえる） */
   A.kintai.hasEv = (d, text) => { const e = Q.ready && Q.S.ev.find(x => x.date === d); return !!(e && e.text && e.text.indexOf(text) >= 0); };
   A.kintai.addEv = (d, key, text, cat) => {
@@ -203,7 +222,8 @@
   /* その日の勤怠の予定（有給・振替など）。授業の今日の画面に出す */
   A.kintai.dayNote = d => {
     if (!Q.ready) return "";
-    const k = (marks()[d] || []).filter(x => x[0] !== "休日出勤").map(x => x[0]);
+    const les = (lessonMap()[d] || 0) > 0;   /* 授業がない日は、「手配は済んでいますか？」とは聞かない（振替休日の表示は、行事の欄に出る） */
+    const k = (marks()[d] || []).filter(x => x[0] !== "休日出勤" && (les || !/^振替(休日|半日|休業)$/.test(x[0]))).map(x => x[0]);
     return k.length ? "勤怠：" + k.join("・") + "の日です。授業が入っているときは、手配は済んでいますか？" : "";
   };
 

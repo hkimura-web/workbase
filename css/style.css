@@ -1584,3 +1584,8 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 .gssub{font-size:12px;opacity:.7}
 .gssn{display:block;font-size:12.5px;opacity:.8;margin-top:3px;line-height:1.5;word-break:break-all}
 .gsr mark{background:#ffe27a;color:#222;border-radius:3px;padding:0 1px}
+/* 振替休日の表示（勤怠の記録から） */
+.evfh{color:#0f7b6c;font-weight:700}
+.p-ev .blk.evfh .num,.p-ev .blk.evfh span{color:#0f7b6c}
+.gev.evfh,.ev.evfh{background:color-mix(in srgb,#0f7b6c 14%,transparent);border-radius:6px;padding:0 5px}
+@media (prefers-color-scheme:dark){.evfh,.p-ev .blk.evfh span{color:#5fd0bd}}

@@ -10,6 +10,8 @@
   const cname = id => (A.st.classes.find(c => c.id === id) || {}).name || id;
   const sid = k => "n_" + k.replace(/[^0-9a-z]/gi, "_");
   const plain = s => String(s).replace(/\s*\/\s*/g, " / ");
+  const isFh = t => /^振替(休日|半日|休業)（/.test(String(t || ""));   /* 勤怠の振替休日からつくった表示かどうか */
+  const evH = t => (isFh(t) ? "" : "行事："), evC = t => (isFh(t) ? " evfh" : "");
   const clip = (s, n) => { s = plain(s); return s.length > n ? s.slice(0, n) + "…" : s; };
   const cur = () => A.st.classes.find(c => c.id === A.ui.cls) || A.st.classes[0];
   /* 授業時間表（50分授業・8分休み）。分は「0時からの分」 */
@@ -128,7 +130,7 @@
     const fl = A.st.flags && A.st.flags[r.key];
     if (fl) metaBits.push('<span class="flagchip">' + esc(fl) + "</span>");
     const meta = metaBits.length ? '<span class="meta">' + metaBits.join("　") + "</span>" : "";
-    const ev = r.ev && r.kind !== "off" ? '<span class="ev">行事：' + esc(clip(r.ev, 60)) + "</span>" : "";
+    const ev = r.ev && r.kind !== "off" ? '<span class="ev' + evC(r.ev) + '">' + evH(r.ev) + esc(clip(r.ev, 60)) + "</span>" : "";
     const open = A.ui.open === r.key;
     const cn = withClass ? parts(cname(r.key.split("|")[0])) : null;
     const head = '<div class="sd"><b>' + md(r.date) + "</b><span class=\"dow\">" + dw(r.date) + "</span>" + (perTxt(r) ? '<span class="per">' + perTxt(r) + "</span>" : "") + (timeTxt(r) ? '<span class="tm">' + timeTxt(r) + "</span>" : "") + (cn ? '<small class="k-' + subj(cn[1]) + '">' + esc(cn[0]) + " " + esc(cn[1].replace("の国語", "")) + "</small>" : "") + "</div>" +
@@ -218,7 +220,7 @@
     const WD = ["日", "月", "火", "水", "木", "金", "土"], wdn = WD[new Date(asof + "T00:00:00").getDay()];
     let h = (A.work ? A.work.morning() : "") +
       '<div class="pghd"><div><h2 class="pgt">Today</h2><p class="pgs">授業の予定と校務を、ここから。</p></div><div class="pgd num">' + md(asof) + " <small>" + wdn + "曜日" + (isToday ? "" : "（基準日）") + "</small></div></div>";
-    let nowP = (post && !today.length) ? "" : panel("p-now", isToday ? "今日の授業" : md(asof) + "（" + dw(asof) + "）の授業", today.length ? today.length + "コマ" : "", (evT ? '<p class="note" style="margin:0 0 8px">行事：' + esc(evT) + "</p>" : "") + (A.kintai && A.kintai.dayNote(asof) ? '<p class="note kdn">' + esc(A.kintai.dayNote(asof)) + "</p>" : "") +
+    let nowP = (post && !today.length) ? "" : panel("p-now", isToday ? "今日の授業" : md(asof) + "（" + dw(asof) + "）の授業", today.length ? today.length + "コマ" : "", (evT ? '<p class="note' + evC(evT) + '" style="margin:0 0 8px">' + evH(evT) + esc(evT) + "</p>" : "") + (A.kintai && A.kintai.dayNote(asof) ? '<p class="note kdn">' + esc(A.kintai.dayNote(asof)) + "</p>" : "") +
       (today.length ? '<div class="list">' + today.map(r => slotCard(r, true)).join("") + "</div>" : '<p class="note" style="margin:0">この日に担当授業はありません。</p>'));
     A.liveRows = today;
     if (isToday) h += liveHtml(today);
@@ -236,7 +238,7 @@
     const soon = rows.filter(r => r.date > asof && r.date <= lim && r.kind !== "off");
     h += panel("p-soon", "これから1週間", soon.length ? soon.length + "コマ" : "", soon.length ? '<div class="list">' + soon.map(r => slotCard(r, true)).join("") + "</div>" : '<p class="note" style="margin:0">授業の予定はありません。</p>');
     const evs = A.evList ? A.evList(addDays(asof, 1), addDays(asof, 14)) : Object.keys(st.events).filter(d => d > asof && d <= addDays(asof, 14)).sort();
-    if (evs.length) h += panel("p-ev", "これからの行事（2週間）", evs.length + "件", evs.map(d => '<div class="blk"><span><b class="num">' + md(d) + "（" + dw(d) + "）</b>　" + esc(clip(A.evOf ? A.evOf(d) : st.events[d], 80)) + "</span></div>").join(""));
+    if (evs.length) h += panel("p-ev", "これからの行事（2週間）", evs.length + "件", evs.map(d => '<div class="blk' + evC(A.evOf ? A.evOf(d) : "") + '"><span><b class="num">' + md(d) + "（" + dw(d) + "）</b>　" + esc(clip(A.evOf ? A.evOf(d) : st.events[d], 80)) + "</span></div>").join(""));
     const wait = rows.filter(r => r.date < asof && r.kind === "plan").length;
     if (wait) h += '<p class="note">記録がまだ入っていない過去のコマが ' + wait + " 件あります（計画表で「記録待ち」）。</p>";
     return h;
@@ -483,9 +485,9 @@
     const waiting = r.date < asof && k === "plan";
     const St = (v, t) => '<button class="mini' + (s === v ? " on" : "") + '" data-act="st" data-key="' + key + '" data-v="' + v + '" aria-pressed="' + (s === v) + '">' + t + "</button>";
     let h = '<div class="gtop"><span class="per">' + perTxt(r) + "</span>" + (waiting ? '<span class="gk wait">記録待ち</span>' : "") +
-      (r.ev ? '<span class="gk ev" title="' + esc(r.ev) + '">行事</span>' : "") +
+      (r.ev ? '<span class="gk ev" title="' + esc(r.ev) + '">' + (isFh(r.ev) ? "振替" : "行事") + "</span>" : "") +
       '<button class="mini more" data-act="cell" data-key="' + key + '" title="順番の入れ替え・削除など">詳細</button></div>';
-    if (r.ev) h += '<div class="gev">行事：' + esc(clip(r.ev, 40)) + "</div>";
+    if (r.ev) h += '<div class="gev' + evC(r.ev) + '">' + evH(r.ev) + esc(clip(r.ev, 40)) + "</div>";
     h += '<div class="gst">' + St("done", "実施") + St("part", "途中") + St("cancel", "休講") + St("free", "別") + St("plan", "予定") +
       '<button class="mini" data-act="offset" data-key="' + key + '" title="行事などで授業なし（休校）にする">なし</button></div>' + quickRow(r, true);
     if (s === "cancel") h += '<div class="gnote">休講（以降の計画が後ろへずれます）</div>';
@@ -526,8 +528,8 @@
     else if (k === "part") mark = '<span class="gk mid">途中</span>';
     else if (waiting) mark = '<span class="gk wait">記録待ち</span>';
     const fl = A.st.flags && A.st.flags[r.key];
-    const evTag = r.ev ? '<span class="gk ev" title="' + esc(r.ev) + '">行事</span>' : "";
-    const full = plain(text) + (memo ? "／" + memo : "") + (r.ev ? "／行事：" + r.ev : "");
+    const evTag = r.ev ? '<span class="gk ev" title="' + esc(r.ev) + '">' + (isFh(r.ev) ? "振替" : "行事") + "</span>" : "";
+    const full = plain(text) + (memo ? "／" + memo : "") + (r.ev ? "／" + evH(r.ev) + r.ev : "");
     return '<td data-k="' + esc(r.key) + '" class="gc has ' + sk + " s-" + k + (blank ? " s-blank" : "") + (waiting ? " s-wait" : "") + '" data-act="cell" data-key="' + esc(r.key) + '" tabindex="0" role="button" title="' + esc(full) + '">' +
       '<div class="gtop"><span class="per">' + perTxt(r) + "</span>" + (unitChip ? '<span class="gu">' + esc(unitChip) + "</span>" : "") + (r.hrs > 1 ? '<span class="gh">' + r.hrs + "時間</span>" : "") + evTag + mark + "</div>" +
       '<div class="gt">' + (fl ? '<span class="flagchip">' + esc(fl) + "</span> " : "") + esc(plain(text)) + "</div>" + (memo ? '<div class="gm">' + esc(memo) + "</div>" : "") + r.blocks.map(b => b.u).filter((x, i, ar) => ar.indexOf(x) === i).map(matHtml).join("") + "</td>";
@@ -609,7 +611,7 @@
     if (!r) return null;
     const k = esc(r.key), s = (r.rec && r.rec.s) || "plan", id = sid(r.key);
     let h = "<h2>" + esc(c.name) + "　" + md(r.date) + "（" + dw(r.date) + "）　" + perTxt(r) + (timeTxt(r) ? "（" + timeTxt(r) + "）" : "") + "</h2>" +
-      (r.ev ? '<p class="note" style="margin:0 0 6px">行事：' + esc(r.ev) + "</p>" : "") +
+      (r.ev ? '<p class="note' + evC(r.ev) + '" style="margin:0 0 6px">' + evH(r.ev) + esc(r.ev) + "</p>" : "") +
       '<p class="cell-now">' + pillFor(r) + " <b>" + esc(rowTitle(r)) + "</b></p>";
     if (r.kind === "off") {
       h += '<div class="note" style="margin-bottom:8px">授業なしの理由：' + esc(r.off) + '</div><div class="btns">' + (r.chId ? '<button class="btn" data-ch="del" data-id="' + esc(r.chId) + '">この変更を取り消す（授業をもとに戻す）</button>' : '<button class="btn" data-act="offclear" data-key="' + k + '">この日は授業を行う</button>') + "</div>";

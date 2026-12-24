@@ -90,7 +90,7 @@
       (multi ? pers : [null]).forEach(p => {
         const key = cls.id + "|" + d + (multi ? "|" + p : "");
         const co = chOff(d, multi ? p : pers[0]);
-        const s = { key, date: d, hrs: 1, periods: multi ? [p] : pers, off: (st.off && st.off[key]) || (co && co.why) || ((st.on && st.on[key]) ? null : dayOff(st, d, (multi ? p : pers[0]), cls)) || null, ev: (st.events && st.events[d]) || (api.evExtra ? api.evExtra(d) : "") || "" };
+        const s = { key, date: d, hrs: 1, periods: multi ? [p] : pers, off: (st.off && st.off[key]) || (co && co.why) || ((st.on && st.on[key]) ? null : dayOff(st, d, (multi ? p : pers[0]), cls)) || null, ev: (api.evJoin ? api.evJoin(d, st.events && st.events[d]) : ((st.events && st.events[d]) || (api.evExtra ? api.evExtra(d) : ""))) || "" };
         if (co && !(st.off && st.off[key])) { s.chId = co.c.id; s.chk = co.c.k; }
         out.push(s);
       });
