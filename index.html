@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>THE WORKBASE</title>
+<meta name="description" content="授業の予定と記録を管理するアプリ。データはこのリポジトリのJSONに保存されます。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<meta name="wb-build" content="20261231c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"></noscript>
+<link rel="stylesheet" href="css/style.css?v=142">
+<script>
+/* 文字の大きさ（標準／大／特大）。この端末だけに覚える */
+(function () {
+  var L = [["標準", 1], ["大", 1.12], ["特大", 1.25]], k = "jd.fs";
+  function get() { try { var v = +localStorage.getItem(k); return v >= 0 && v < 3 ? v : 0; } catch (e) { return 0; } }
+  function apply(i) { document.documentElement.style.zoom = L[i][1] === 1 ? "" : String(L[i][1]); document.documentElement.style.setProperty("--z", String(L[i][1])); var b = document.getElementById("btn-fs"); if (b) { b.textContent = ["Aa", "Aa+", "Aa++"][i]; b.title = "文字の大きさ：" + L[i][0] + "（押すと切り替え・この端末だけ）"; } }
+  apply(get());
+  document.addEventListener("DOMContentLoaded", function () {
+    apply(get());
+    document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest("#btn-fs")) return; var n = (get() + 1) % 3; try { localStorage.setItem(k, String(n)); } catch (x) { /* 保存できなくても切り替わる */ } apply(n); });
+  });
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+  <header class="hero">
+    <div class="brand" role="link" tabindex="0" data-home="1" title="トップ（今日）へ" aria-label="トップ（今日）へ">
+      <div>
+        <h1>THE WORKBASE</h1>
+        <div class="sub" id="sub">読み込み中…</div>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="aitop" id="btn-gs" type="button" title="授業・校務・テスト・勤怠・陸上部・メモ・資料のすべてから探します（Ctrl+K または / キーでも開きます）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>さがす</button>
+      <label class="asof" for="term" id="termwrap" hidden>学期<select id="term"></select></label>
+      <label class="asof" for="asof">基準日<input type="date" id="asof"></label>
+      <button class="fsbtn" id="btn-fs" title="文字の大きさを切り替えます（この端末だけ）" aria-label="文字の大きさ">Aa</button>
+      <button class="btn ghost" data-act="settings" id="btn-settings">設定・保存</button>
+      <button class="aitop" data-side="work:ai" id="btn-ai" title="AI使い分け"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>AI</button>
+      <a class="aitop ghtop" id="btn-gh" href="https://github.com/" target="_blank" rel="noopener" title="このWORKBASEのGitHubアップロードのページを開きます（新しいタブ）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49v-1.7c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.64-1.38-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.4 9.4 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.8c0 .27.18.59.69.49A10.03 10.03 0 0 0 22 12.25C22 6.58 17.52 2 12 2z" fill="currentColor" stroke="none"/></svg>GitHub</a>
+    </div>
+  </header>
+  <div class="modebar" role="group" aria-label="授業・校務・テスト成績・勤怠・陸上部の切り替え">
+    <div class="seg modeseg"><button data-act="mode" data-v="class" id="mode-class" aria-pressed="true">授業</button><button data-act="mode" data-v="work" id="mode-work" aria-pressed="false">校務</button><button data-act="mode" data-v="test" id="mode-test" aria-pressed="false">テスト成績</button><button data-act="mode" data-v="rik" id="mode-rik" aria-pressed="false">陸上部</button><button data-act="mode" data-v="kin" id="mode-kin" aria-pressed="false">勤怠</button></div>
+  </div>
+  <div class="tabbar" id="classtabs">
+    <div class="tabs ctabs" role="tablist">
+      <button class="tab" role="tab" id="tab-today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg><span>今日</span></button>
+      <button class="tab" role="tab" id="tab-grid" data-tab="grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M3.5 10h17M9.2 5.5v13M14.8 5.5v13"/></svg><span>一覧</span></button>
+      <button class="tab" role="tab" id="tab-plan" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg><span>計画表</span></button>
+      <button class="tab" role="tab" id="tab-unit" data-tab="unit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>単元別</span></button>
+      <button class="tab" role="tab" id="tab-sum" data-tab="sum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>サマリー</span></button>
+      <button class="tab" role="tab" id="tab-lib" data-tab="lib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5a2.5 2.5 0 0 1 2.5 2.5v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H18M9 8.5h5"/></svg><span>資料</span></button>
+      <button class="tab" role="tab" id="tab-memo" data-tab="memo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h8l3 3V20.5H7z"/><path d="M10 11h5M10 15h5"/></svg><span>手順・メモ</span></button>
+    </div>
+  </div>
+  <div class="tabbar" id="worktabs" hidden>
+    <div class="tabs wtabs" role="tablist">
+      <button class="tab" role="tab" data-wtab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg><span>ホーム</span></button>
+      <button class="tab" role="tab" data-wtab="year"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9h17M8 4.5v-2M16 4.5v-2"/><path d="M7.5 13h3M13.5 13h3M7.5 16.5h3"/></svg><span>年間</span></button>
+      <button class="tab" role="tab" data-wtab="gk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9h17M8 4.5v-2M16 4.5v-2"/><path d="M8 14.5l2.2 2.2 5-5"/></svg><span>月間予定</span></button>
+      <button class="tab" role="tab" data-wtab="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>リンク集</span></button>
+      <button class="tab" role="tab" data-wtab="shiryo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/></svg><span>学校資料</span></button>
+      <button class="tab" role="tab" data-wtab="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14.5 3.5V8H19M8.5 12h7M8.5 15.5h7"/></svg><span>手順・メモ</span></button>
+      <button class="tab" role="tab" data-wtab="repeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg><span>繰り返し</span></button>
+      <button class="tab" role="tab" data-wtab="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg><span>カレンダー</span></button>
+      <button class="tab" role="tab" data-wtab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>設定</span></button>
+    </div>
+  </div>
+  <div class="tabbar" id="testtabs" hidden>
+    <div class="tabs ttabs" role="tablist">
+      <button class="tab" role="tab" data-ttab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>ホーム</span></button>
+      <button class="tab" role="tab" data-ttab="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg><span>作業一覧</span></button>
+      <button class="tab" role="tab" data-ttab="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg><span>印刷枚数</span></button>
+            <button class="tab" role="tab" data-ttab="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>リンク集</span></button>
+      <button class="tab" role="tab" data-ttab="man"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5a2.5 2.5 0 0 1 2.5 2.5v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H18M9 8.5h5"/></svg><span>手順・メモ</span></button>
+      <button class="tab" role="tab" data-ttab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>学期の設定</span></button>
+    </div>
+  </div>
+  <div class="tabbar" id="rikutabs" hidden>
+    <div class="tabs rtabs" role="tablist">
+      <button class="tab" role="tab" data-rtab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10"/><path d="M9 20v-6h6v6"/></svg><span>ホーム</span></button>
+      <button class="tab" role="tab" data-rtab="meets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4M5 5h11l-2 3.5L16 12H5"/></svg><span>大会</span></button>
+      <button class="tab" role="tab" data-rtab="jaaf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3"/></svg><span>JAAF</span></button>
+      <button class="tab" role="tab" data-rtab="how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M8.5 9h6M8.5 12.5h6"/></svg><span>登録方法</span></button>
+      <button class="tab" role="tab" data-rtab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>設定</span></button>
+    </div>
+  </div>
+  <div class="tabbar" id="kintabs" hidden>
+    <div class="tabs ktabs" role="tablist">
+      <button class="tab" role="tab" data-ktab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>ダッシュ</span></button>
+      <button class="tab" role="tab" data-ktab="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg><span>カレンダー</span></button>
+      <button class="tab" role="tab" data-ktab="yk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg><span>有給</span></button>
+      <button class="tab" role="tab" data-ktab="ot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6M4 18h16"/><path d="M8 14l3-4 3 3 5-6"/></svg><span>超過勤務</span></button>
+      <button class="tab" role="tab" data-ktab="fh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h12l-3-3M19 16H7l3 3"/></svg><span>振替休日</span></button>
+      <button class="tab" role="tab" data-ktab="ev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4M5 5h11l-2 3.5L16 12H5"/></svg><span>行事</span></button>
+      <button class="tab" role="tab" data-ktab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>設定</span></button>
+    </div>
+  </div>
+  </div>
+  <div class="shell">
+    <nav class="side" id="sidenav" aria-label="メニュー"></nav>
+    <div class="content">
+      <div class="status" id="status" role="status"></div>
+      <div id="banner"></div>
+      <main id="app"></main>
+    </div>
+  </div>
+</div>
+
+<dialog id="celldlg" aria-label="コマの記録"><div id="cellbody"></div></dialog>
+
+<dialog id="flowdlg" aria-label="単元の予定を流し込む"><div id="flowbody"></div></dialog>
+
+<dialog id="urldlg" aria-label="Google Classroomのリンク"><div id="urlbody"></div></dialog>
+
+<dialog id="ntdlg" aria-label="新しい学期を作る"><div id="ntbody"></div></dialog>
+
+<dialog id="carrydlg" aria-label="前の学期から引き継ぐ"><div id="carrybody"></div></dialog>
+
+<dialog id="wimgdlg" aria-label="画像（拡大）"><div class="wimgtop"><span class="seg" style="margin:0"><button data-wzoom="fit" aria-pressed="true">画面いっぱい</button><button data-wzoom="x2" aria-pressed="false">2倍</button><button data-wzoom="x3" aria-pressed="false">3倍</button></span><button class="btn on" id="wimgclose">閉じる</button></div><div class="wimgbox"><img id="wimgbig" alt=""></div></dialog>
+
+<dialog id="wdlg" aria-label="校務"><div id="wbody"></div></dialog>
+
+<dialog id="remdlg" aria-label="記録がまだ入っていない授業"><div id="rembody"></div></dialog>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <h2 id="dlg-title">設定</h2>
+  <p class="small" style="margin:0 0 4px">GitHubの情報を入れると、記録がこのリポジトリのJSONに自動で保存されます（直すたびにコミットされます）。入れなくても、この端末の中だけで使えます。</p>
+  <label for="s_owner">GitHubのユーザー名</label><input type="text" id="s_owner" autocomplete="off" autocapitalize="off">
+  <label for="s_repo">リポジトリ名</label><input type="text" id="s_repo" autocomplete="off" autocapitalize="off">
+  <label for="s_branch">ブランチ</label><input type="text" id="s_branch" autocomplete="off" autocapitalize="off">
+  <label for="s_drepo">データ用リポジトリ（非公開）　<span class="note">空なら、上のリポジトリにデータも置きます</span></label><input type="text" id="s_drepo" placeholder="例：workbase-data" autocomplete="off" autocapitalize="off">
+  <label for="s_token">アクセストークン（このリポジトリだけに Contents の読み書きを許可したもの）</label><input type="password" id="s_token" autocomplete="off">
+  <p class="small"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">トークンを作るページを開く（GitHub）</a></p>
+  <details class="small" id="s_bkd" style="margin:6px 0"><summary>自動バックアップ（この端末に、直近の保存を残しています）</summary><div id="s_bk" style="margin-top:6px"></div></details>
+  <p class="small" id="s_msg" role="status"></p>
+  <div class="dlg-btns" style="justify-content:flex-start">
+    <button class="btn" data-act="test">接続を確かめる</button>
+    <button class="btn" data-act="export">JSONを書き出す</button>
+    <label class="btn" for="importfile" style="margin:0;color:var(--ink);font-size:inherit">JSONを読み込む</label>
+    <input type="file" id="importfile" accept="application/json,.json" hidden>
+  </div>
+  <div class="dlg-btns" style="justify-content:space-between">
+    <button class="btn" data-dmove-open="1" title="今のデータを、非公開のリポジトリへ移します">データを非公開リポジトリへ引っ越す…</button>
+    <button class="btn" data-tidy-open="1" title="トップに散らばった余分なファイルを、一覧から選んで消します">GitHubのトップを整理…</button>
+    <button class="btn danger" data-act="forget" title="共用のパソコンで使ったあとに押します">この端末の設定を消す</button>
+    <span class="btns"><button class="btn" data-act="close-dlg">閉じる</button>
+    <button class="btn on" data-act="save-settings">保存して反映</button></span>
+  </div>
+</dialog>
+
+<script src="js/logic.js?v=9"></script>
+<script src="js/storage.js?v=7"></script>
+<script src="js/views.js?v=189"></script>
+<script src="js/richtext.js?v=6"></script>
+<script src="js/library.js?v=10"></script>
+<script src="js/workseed.js?v=14"></script>
+<script src="js/lsort.js?v=2"></script>
+<script src="js/work.js?v=71"></script>
+<script src="js/shiryo.js?v=2"></script>
+<script src="js/seisekiseed.js?v=2"></script>
+<script src="js/seiseki.js?v=32"></script>
+<script src="js/kintai.js?v=24"></script>
+<script src="js/heater.js?v=4"></script>
+<script src="js/rikujoseed.js?v=2"></script>
+<script src="js/rikujohow.js?v=2"></script>
+<script src="js/rikujo.js?v=8"></script>
+<script src="js/todoband.js?v=6"></script>
+<script src="js/days.js?v=3"></script>
+<script src="js/special.js?v=3"></script>
+<script src="js/chg.js?v=2"></script>
+<script src="js/yearly.js?v=2"></script>
+<script src="js/gekkanseed.js?v=3"></script>
+<script src="js/gekkan.js?v=3"></script>
+<script src="js/jmemo.js?v=31"></script>
+<script src="js/memo.js?v=20261219a"></script>
+<script src="js/tipsband.js?v=14"></script>
+<script src="js/fold.js?v=4"></script>
+<script src="js/aiseed.js?v=3"></script>
+<script src="js/ai.js?v=32"></script>
+<script src="js/seed2026_3.js?v=4"></script>
+<script src="js/morning.js?v=6"></script>
+<script src="js/sbres.js?v=3"></script>
+<script src="js/tidy.js?v=2"></script>
+<script src="js/dmove.js?v=1"></script>
+<script src="js/gsearch.js?v=2"></script>
+<script src="js/main.js?v=39"></script>
+<script>
+/* 古い版が残っていたら知らせる（スマホのホーム画面アプリなどで、前の画面のまま固まるのを防ぐ） */
+(function () {
+  var mine = (document.querySelector('meta[name="wb-build"]') || {}).content, shown = false;
+  function chk() {
+    if (shown || document.hidden || !window.fetch) return;
+    fetch("index.html?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+      var m = /name="wb-build" content="([^"]+)"/.exec(t || ""); if (!m || m[1] === mine) return;
+      shown = true; var b = document.createElement("div");
+      b.setAttribute("style", "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff3cd;color:#5a4300;border-top:2px solid #e0b84a;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap");
+      b.innerHTML = '<span>新しい版があります。</span><button style="font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #b88a00;background:#fff;cursor:pointer">読み込み直す</button>';
+      b.querySelector("button").onclick = function () { location.replace(location.pathname + "?v=" + Date.now()); };
+      document.body.appendChild(b);
+    }).catch(function () {});
+  }
+  setTimeout(chk, 3000); window.addEventListener("focus", chk); document.addEventListener("visibilitychange", chk);
+})();
+</script>
+</body>
+</html>
