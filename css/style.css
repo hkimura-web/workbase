@@ -394,12 +394,12 @@ dialog#carrydlg{max-width:min(860px,calc(calc(100vw / var(--z,1)) - 24px));max-h
 .carrytbl td,.carrytbl th{padding:4px 8px}
 .prevbox{margin-top:10px;padding:8px 12px;border-left:4px solid var(--sand-ink,var(--line));background:var(--sand-soft,var(--bg2));border-radius:6px;font-size:13px}
 .prevbox ul{margin:4px 0 0;padding-left:18px}
-/* 「この単元の予定を各クラスの計画に入れる」：設定をすませたあとに押すボタンなので、明るい黄色で目立たせる */
-.btn.flowgo{background:#fff1a8;border-color:#e2c23c;color:#5a4300;font-weight:700}
-.btn.flowgo:hover{background:#ffe97a}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.flowgo{background:#5a4a12;border-color:#b8962e;color:#ffe58a}:root:not([data-theme="light"]) .btn.flowgo:hover{background:#6e5a16}}
-:root[data-theme="dark"] .btn.flowgo{background:#5a4a12;border-color:#b8962e;color:#ffe58a}
-:root[data-theme="dark"] .btn.flowgo:hover{background:#6e5a16}
+/* 「この単元の予定を各クラスの計画に入れる」：設定をすませたあとに押すボタンなので、ごくうすい黄色でそっと知らせる */
+.btn.flowgo{background:#fffdf0;border-color:#efe4b4;font-weight:700}
+.btn.flowgo:hover{background:#fff9d6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.flowgo{background:#2a2614;border-color:#4d4522}:root:not([data-theme="light"]) .btn.flowgo:hover{background:#352f18}}
+:root[data-theme="dark"] .btn.flowgo{background:#2a2614;border-color:#4d4522}
+:root[data-theme="dark"] .btn.flowgo:hover{background:#352f18}
 .matlinks{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .remchip{font:inherit;font-size:12.5px;font-weight:700;margin-left:10px;padding:2px 10px;border-radius:999px;border:1px solid var(--today);background:var(--today-soft);color:var(--today-ink);cursor:pointer}
 .remchip:hover{background:var(--today);color:#fff}
