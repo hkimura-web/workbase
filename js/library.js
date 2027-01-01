@@ -410,6 +410,19 @@
       }
     }
   });
+  /* 教材のリンクをドラッグで並べ替える（▲▼と同じ入れ替えを、つかんだ順番どおりに一度で行う） */
+  document.addEventListener("wlsort", e => {
+    const el = e.detail.el, f0 = el && el.dataset && el.dataset.f; if (!f0 || f0.indexOf("lb:") !== 0 || el.dataset.act !== "mat") return;
+    const key = el.dataset.u + ":" + el.dataset.i, un = A.st.units[el.dataset.u], m = un && un.mats && un.mats[Number(el.dataset.i)]; if (!m) return;
+    const vis = A.matSlots.filter((f, k) => k < 6 || m[f[0]] || (m.lb && m.lb[f[0]]) || (A.ui.matMore && A.ui.matMore[key]));
+    const order = e.detail.order; if (order.length !== vis.length || order.slice().sort((a, b) => a - b).some((v, k) => v !== k)) return;
+    const eff = f => ((m.lb && m.lb[f[0]]) || "").trim() || f[1];
+    const snap = vis.map(f => ({ u: m[f[0]], l: eff(f) }));
+    m.lb = m.lb || {};
+    vis.forEach((f, p) => { const s = snap[order[p]]; if (s.u) m[f[0]] = s.u; else delete m[f[0]]; if (s.u && s.l !== f[1]) m.lb[f[0]] = s.l; else delete m.lb[f[0]]; });
+    if (!Object.keys(m.lb).length) delete m.lb;
+    A.ui.matOpen = A.ui.matOpen || {}; A.ui.matOpen[el.dataset.u] = true; A.commit(); A.render();
+  });
   document.addEventListener("change", e => {
     const t = e.target, a = t.dataset && t.dataset.act, v = t.value; if (!a) return;
     if (a === "lib-f") { const f = t.dataset.f; if (f === "fav") A.ui.lib.favOnly = t.checked; else A.ui.lib[f] = v; refreshLib(); return; }
