@@ -587,13 +587,18 @@
     let h;
     if (cid) {
       const c = A.st.classes.find(x => x.id === cid), sj = c ? J.subjectOf(c) : "";
-      let ok = keys.filter(u => !A.st.units[u].subj || A.st.units[u].subj === sj || u === sel);
+      let ok = keys.filter(u => !A.st.units[u].subj || A.st.units[u].subj === sj || u === sel).sort((a, b) => (A.st.units[b].sp ? 1 : 0) - (A.st.units[a].sp ? 1 : 0));
       h = ok.filter(u => A.st.units[u].subj).map(opt).join("") + (ok.some(u => !A.st.units[u].subj) ? '<optgroup label="共通">' + ok.filter(u => !A.st.units[u].subj).map(opt).join("") + "</optgroup>" : "");
     } else {
       const groups = []; keys.forEach(u => { const g = subjLabel(u); if (groups.indexOf(g) < 0) groups.push(g); });
       h = groups.map(g => '<optgroup label="' + esc(g) + '">' + keys.filter(u => subjLabel(u) === g).map(opt).join("") + "</optgroup>").join("");
     }
     return h + (withNew ? '<option value="__new">＋ 新しい単元をつくる…</option>' : "");
+  }
+  /* 特別授業の単元がまだ無いときだけ、「★特別授業」を先頭に出す（選ぶと自動で単元が作られる） */
+  function spOption(c) {
+    const sj = J.subjectOf(c);
+    return Object.keys(A.st.units).some(u => (A.st.units[u].subj || "") === sj && (A.st.units[u].sp || String(A.st.units[u].name).indexOf("★特別授業") === 0)) ? "" : '<option value="__sp">★特別授業（模試対策・演習など）</option>';
   }
   /* 単元の予定（単元別タブで立てたもの）。このクラスで使用済みのものには ✓ を付ける */
   function itemOptions(u, cid) {
@@ -636,7 +641,7 @@
           '<button class="btn sm danger" data-act="bdel" data-id="' + esc(b.id) + '">この内容を削除（以降が前に詰まる）</button></div></div>';
       });
       const au = A.ui.addUnit && A.st.units[A.ui.addUnit] ? A.ui.addUnit : (r.blocks.length ? r.blocks[r.blocks.length - 1].u : Object.keys(A.st.units)[0]);
-      h += '<div class="cadd"><h3>' + (r.blocks.length ? "授業内容を追加する" : "このコマに授業内容を入れる") + '</h3><div class="row2"><div><label for="cu">単元</label><select id="cu" data-act="cu">' + unitOptions(au, false, c.id) + "</select></div>" +
+      h += '<div class="cadd"><h3>' + (r.blocks.length ? "授業内容を追加する" : "このコマに授業内容を入れる") + '</h3><div class="row2"><div><label for="cu">単元</label><select id="cu" data-act="cu">' + spOption(c) + unitOptions(au, false, c.id) + "</select></div>" +
         '<div><label for="cp">単元の予定から入れる</label><select id="cp" data-act="cp">' + itemOptions(au, c.id) + "</select></div></div>" +
         '<label for="ct">授業内容</label><textarea id="ct" placeholder="授業内容を入力"></textarea>' +
         '<div class="btns" style="margin-top:6px"><select id="ch" aria-label="時間" style="width:auto"><option value="1"' + (r.kind === "empty" && r.hrs === 1 || r.hrs === 1 ? " selected" : "") + '>1時間</option><option value="2"' + (r.hrs > 1 ? " selected" : "") + ">2時間</option></select>" +

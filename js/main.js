@@ -443,6 +443,13 @@
     A.st.units["u" + n] = { name: nm, subj: subj || "", allot: {}, items: [] };
     return "u" + n;
   }
+  /* 特別授業（模試対策・演習など）用の単元。科目ごとに1つだけ、使うときに自動で作る */
+  const SP_NAME = "★特別授業（模試対策・演習など）";
+  function ensureSp(subj) {
+    const ks = Object.keys(A.st.units).filter(u => (A.st.units[u].subj || "") === (subj || "") && (A.st.units[u].sp || String(A.st.units[u].name || "").indexOf("★特別授業") === 0));
+    if (ks.length) { A.st.units[ks[0]].sp = 1; return ks[0]; }
+    const id = newUnit(SP_NAME, subj || ""); A.st.units[id].sp = 1; return id;
+  }
   function askNewUnit(cid) {
     const c = A.st.classes.find(x => x.id === cid), sj = c ? J.subjectOf(c) : "";
     const nm = (window.prompt("新しい単元の名前を入れてください（例：羅生門）" + (sj ? "\n科目は「" + sj + "」になります。" : "")) || "").trim();
@@ -603,7 +610,9 @@
       case "bdn": shiftBlock(id, 1); break;
       case "bdel": { const c = planOf(id); if (c) { A.st.plans[c] = A.st.plans[c].filter(b => b.id !== id); A.ui.cellRefresh = true; commit(); } break; }
       case "cins": {
-        if (insertAt(k, $("cu").value, $("ct").value.trim(), t.dataset.v)) { A.ui.addUnit = $("cu").value; A.ui.cellRefresh = true; commit(); }
+        let cu = $("cu").value;
+        if (cu === "__sp") { const o = rowOf(k); if (!o) break; cu = ensureSp(J.subjectOf(o.c)); }
+        if (insertAt(k, cu, $("ct").value.trim(), t.dataset.v)) { A.ui.addUnit = cu; A.ui.cellRefresh = true; commit(); }
         break;
       }
       case "cnewunit": {
@@ -746,7 +755,7 @@
       if (u === "__new") { toast("先に単元を選んでください"); return; }
       if (insertAt(t.dataset.key, u, tx, "after")) commit();
     }
-    else if (a === "cu") { A.ui.addUnit = v; const p = $("cp"); if (p) { const u = A.st.units[v]; p.innerHTML = '<option value="">単元の予定から選ぶ…</option>' + (u ? u.items.filter(Boolean) : []).map((x, i) => '<option value="' + i + '">' + (i + 1) + "　" + J.esc(x.length > 50 ? x.slice(0, 50) + "…" : x) + "</option>").join(""); } }
+    else if (a === "cu") { A.ui.addUnit = v; const ct = $("ct"); if (ct) ct.placeholder = v === "__sp" ? "例：模試対策演習（○○模試の前）" : "授業内容を入力"; const p = $("cp"); if (p) { const u = A.st.units[v]; p.innerHTML = '<option value="">単元の予定から選ぶ…</option>' + (u ? u.items.filter(Boolean) : []).map((x, i) => '<option value="' + i + '">' + (i + 1) + "　" + J.esc(x.length > 50 ? x.slice(0, 50) + "…" : x) + "</option>").join(""); } }
     else if (a === "cp") { const u = A.st.units[$("cu").value], it = u && u.items.filter(Boolean)[Number(v)]; if (it != null && v !== "") { $("ct").value = it; } }
     else if (a === "un-items") { const u = A.st.units[t.dataset.id]; if (u) { u.items = v.split("\n").map(x => x.trim()).filter(Boolean); commit(); } }
     else if (a === "blk-h") { const b = blockById(t.dataset.id); if (b) { b.h = Number(v) || 1; A.ui.cellRefresh = true; commit(); } }
