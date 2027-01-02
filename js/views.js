@@ -412,7 +412,12 @@
     const st = A.st;
     let h = '<p class="note" style="margin-top:0">単元ごとに、配当（シラバス）・計画・実施した時間をクラス別に集計します。配当は入力できます。学期末の振り返りメモは、次回同じ授業をする時の参考になります。</p>';
     const order = ["", ...subjectList()].map(x => x).sort((a, b) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0));
-    const uKeys = Object.keys(st.units).sort((a, b) => order.indexOf(st.units[a].subj || "") - order.indexOf(st.units[b].subj || ""));
+    /* 科目で絞る：選んだ科目の単元だけを出す（「すべて」なら全部） */
+    const fsRaw = A.ui.unitSubj || "", fs = fsRaw === "__common" ? "" : fsRaw, sjs = subjectList();
+    h += '<div class="seg usubjbar" role="group" aria-label="科目で絞る"><button data-act="usubj" data-v="" aria-pressed="' + !fsRaw + '">すべて</button>' +
+      sjs.map(x => '<button data-act="usubj" data-v="' + esc(x) + '" aria-pressed="' + (fsRaw === x) + '">' + esc(x) + "</button>").join("") +
+      '<button data-act="usubj" data-v="__common" aria-pressed="' + (fsRaw === "__common") + '">共通</button></div> <button class="btn sm" data-act="unit-addgo">＋ 単元を追加</button>';
+    const uKeys = Object.keys(st.units).filter(u => !fsRaw || (st.units[u].subj || "") === fs).sort((a, b) => order.indexOf(st.units[a].subj || "") - order.indexOf(st.units[b].subj || ""));
     let lastSj = null;
     uKeys.forEach(u => {
       const un = st.units[u];
@@ -433,7 +438,8 @@
       b += '</tbody></table></div>' + prevHtml(un) + (A.views.past ? A.views.past(u) : "") + '<div style="margin-top:12px"><button class="btn flowgo" data-act="flow-open" data-u="' + u + '">この単元の予定を各クラスの計画に入れる</button></div>' + matForm(u) + '<label class="small unitnote" for="ui_' + u + '">この単元の授業内容の予定（1行＝1コマ。一覧の画面で選んで使えます）</label><textarea id="ui_' + u + '" data-act="un-items" data-id="' + u + '" style="min-height:110px" placeholder="例：\n導入・語句の確認\n本文の読解①\n本文の読解②\nまとめ・小テスト">' + esc((un.items || []).join("\n")) + '</textarea><label class="small unitnote" for="un_' + u + '">学期末の振り返りメモ</label><textarea id="un_' + u + '" data-act="un" data-id="' + u + '" placeholder="うまくいった点、時間がかかった点、次回の工夫">' + esc(st.unitNotes[u] || "") + '</textarea><div style="margin-top:14px;text-align:right"><button class="btn sm danger" data-act="un-del" data-id="' + u + '">この単元を削除</button></div>';
       h += panel("p-soon", esc(un.name), un.subj || "共通", b);
     });
-    return h + panel("p-ev", "単元を追加", "", '<div class="addrow" style="grid-template-columns:160px 1fr auto"><select id="newunit_s" aria-label="科目">' + ["", ...subjectList()].map(x => '<option value="' + esc(x) + '">' + esc(x || "共通") + "</option>").join("") + '</select><input type="text" id="newunit" aria-label="単元名" placeholder="単元名（例：羅生門）"><button class="btn on" data-act="addunit">追加</button></div>' + (A.views.tbPicker ? A.views.tbPicker() : ""));
+    if (fsRaw && !uKeys.length) h += '<p class="note">「' + esc(fs || "共通") + '」の単元はまだありません。下の「単元を追加」から作れます。</p>';
+    return h + '<div id="unitadd">' + panel("p-ev", "単元を追加", "", '<div class="addrow" style="grid-template-columns:160px 1fr auto"><select id="newunit_s" aria-label="科目">' + ["", ...subjectList()].map(x => '<option value="' + esc(x) + '"' + (fsRaw && x === fs ? " selected" : "") + '>' + esc(x || "共通") + "</option>").join("") + '</select><input type="text" id="newunit" aria-label="単元名" placeholder="単元名（例：羅生門）"><button class="btn on" data-act="addunit">追加</button></div>' + (A.views.tbPicker ? A.views.tbPicker() : "")) + "</div>";
   }
 
   /* ---------- サマリー ---------- */

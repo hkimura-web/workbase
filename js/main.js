@@ -622,6 +622,8 @@
       }
       case "cls": A.ui.cls = id; A.ui.open = null; render(); break;
       case "goplan": A.ui.cls = id; A.ui.tab = "plan"; A.ui.open = null; render(); window.scrollTo(0, 0); break;
+      case "usubj": A.ui.unitSubj = t.dataset.v; render(); window.scrollTo(0, 0); break;
+      case "unit-addgo": { const el = $("unitadd"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); const i = $("newunit"); if (i) setTimeout(() => i.focus({ preventScroll: true }), 400); } break; }
       case "pfilter": A.ui.planAll = t.dataset.v === "all"; render(); break;
       case "up": move(id, -1); break;
       case "dn": move(id, 1); break;
@@ -759,7 +761,15 @@
     else if (a === "cp") { const u = A.st.units[$("cu").value], it = u && u.items.filter(Boolean)[Number(v)]; if (it != null && v !== "") { $("ct").value = it; } }
     else if (a === "un-items") { const u = A.st.units[t.dataset.id]; if (u) { u.items = v.split("\n").map(x => x.trim()).filter(Boolean); commit(); } }
     else if (a === "blk-h") { const b = blockById(t.dataset.id); if (b) { b.h = Number(v) || 1; A.ui.cellRefresh = true; commit(); } }
-    else if (a === "un-subj") { const u = A.st.units[t.dataset.id]; if (u) { u.subj = v; commit(); } }
+    else if (a === "un-subj") {
+      const u = A.st.units[t.dataset.id];
+      if (u) {
+        /* 他の科目のクラスの計画で使われている単元の科目を変えると、表示がちぐはぐになるので、確かめる */
+        const other = A.st.classes.filter(c => v && J.subjectOf(c) !== v && (A.st.plans[c.id] || []).some(b => b.u === t.dataset.id));
+        if (other.length && !window.confirm("この単元は、" + other.map(c => c.name).join("・") + "の計画で使われています。\n科目を「" + v + "」に変えると、見出しや一覧の出方が変わります。変えますか？")) { render(); return; }
+        u.subj = v; commit();
+      }
+    }
     else if (a === "un-pk") { const u = A.st.units[t.dataset.id]; if (u) { if (v.trim()) u.pastKey = v.trim(); else delete u.pastKey; commit(); } }
     else if (a === "un-name") { const u = A.st.units[t.dataset.id]; if (u && v.trim()) { u.name = v.trim(); commit(); } }
     else if (a === "allot") { const u = A.st.units[t.dataset.u]; if (v === "") delete u.allot[t.dataset.c]; else u.allot[t.dataset.c] = Math.max(0, Number(v) || 0); commit(); }

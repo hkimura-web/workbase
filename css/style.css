@@ -1607,3 +1607,4 @@ dialog#wdlg .dlg-btns{position:sticky;bottom:-1px;background:var(--surface);marg
 
 .mo-sb{margin-left:auto;display:flex;gap:6px;align-items:center}
 .wdoc.mo-card>summary .mo-sb .btn{margin:0}
+.usubjbar{margin-right:8px;vertical-align:middle}
